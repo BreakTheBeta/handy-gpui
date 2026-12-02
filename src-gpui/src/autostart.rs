@@ -18,6 +18,13 @@ use crate::runtime::AppHandle;
 /// startup. This mirrors the pre-existing behavior of ignoring
 /// enable()/disable() results.
 pub fn apply_autostart(app: &AppHandle, enabled: bool) {
+    // Dev builds never touch login items: each run would re-register the
+    // unbundled binary and macOS notifies about every change. Opt in with
+    // HANDY_ALLOW_AUTOSTART=1.
+    if cfg!(debug_assertions) && !crate::utils::env_flag_enabled("HANDY_ALLOW_AUTOSTART") {
+        log::debug!("Debug build: skipping autostart (enabled={enabled})");
+        return;
+    }
     #[cfg(target_os = "macos")]
     if macos::login_item_api_available() {
         macos::remove_plugin_launch_agent(app);
@@ -64,7 +71,7 @@ mod macos {
 
     use objc2::runtime::AnyClass;
     use objc2_service_management::{SMAppService, SMAppServiceStatus};
-    use crate::runtime::{AppHandle, Manager};
+    use crate::runtime::AppHandle;
 
     /// `SMAppService` requires macOS 13. The ServiceManagement framework is
     /// linked unconditionally (it has existed since 10.6), so looking up the

@@ -8,7 +8,7 @@ use std::fs::File;
 use std::io::BufReader;
 use std::path::{Path, PathBuf};
 use std::thread;
-use crate::runtime::{AppHandle, Manager};
+use crate::runtime::AppHandle;
 
 pub enum SoundType {
     Start,

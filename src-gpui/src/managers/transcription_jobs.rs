@@ -13,7 +13,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Condvar, Mutex, MutexGuard};
 use std::thread;
 use std::time::Duration;
-use crate::runtime::{AppHandle, Manager};
+use crate::runtime::AppHandle;
 use crate::runtime::Event;
 
 use crate::actions::process_transcription_output;

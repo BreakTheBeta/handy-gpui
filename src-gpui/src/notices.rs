@@ -13,7 +13,7 @@ use log::warn;
 use serde::{Deserialize, Serialize};
 use specta::Type;
 use std::sync::{Mutex, MutexGuard, PoisonError};
-use crate::runtime::{AppHandle, Manager, State};
+use crate::runtime::{AppHandle, State};
 use crate::runtime::Event;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, Type)]

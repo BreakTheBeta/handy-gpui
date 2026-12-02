@@ -6,7 +6,7 @@ use log::warn;
 use serde::{Deserialize, Serialize};
 use specta::Type;
 use std::sync::Arc;
-use crate::runtime::{AppHandle, Manager};
+use crate::runtime::AppHandle;
 
 #[cfg(target_os = "windows")]
 use winreg::{

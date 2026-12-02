@@ -20,7 +20,7 @@
 
 use serde::Serialize;
 use specta::Type;
-use crate::runtime::{AppHandle, Emitter, Manager};
+use crate::runtime::{AppHandle, Emitter};
 
 #[derive(Debug, Clone, Serialize, Type)]
 pub struct SecureInputStatus {

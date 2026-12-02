@@ -5,7 +5,7 @@
 
 use log::warn;
 use std::sync::Arc;
-use crate::runtime::{AppHandle, Manager};
+use crate::runtime::AppHandle;
 
 use crate::actions::ACTION_MAP;
 use crate::managers::audio::AudioRecordingManager;

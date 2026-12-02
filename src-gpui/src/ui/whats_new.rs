@@ -96,6 +96,17 @@ pub fn gate(shown: &mut Option<String>, window: &mut Window, cx: &mut App) {
         return;
     }
     *shown = Some(note.version.clone());
+    open_note(note, window, cx);
+}
+
+/// Show the newest bundled note regardless of what was seen (Debug preview).
+pub fn preview_latest(window: &mut Window, cx: &mut App) {
+    if let Some(note) = find_release_note_to_show(env!("CARGO_PKG_VERSION"), "") {
+        open_note(note, window, cx);
+    }
+}
+
+fn open_note(note: ReleaseNote, window: &mut Window, cx: &mut App) {
     let version = note.version.clone();
     let markdown = note.markdown.clone();
     window.open_dialog(cx, move |dialog, _, _| {

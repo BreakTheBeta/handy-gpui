@@ -29,11 +29,8 @@ use crate::ui::widgets::{setting_row, settings_group};
 pub const ONBOARDING_STEPS: [&str; 6] = ["welcome", "permissions", "model", "demo", "try", "done"];
 
 /// Events the Debug section emits for flows it does not own. React passed
-/// callbacks down from `App.tsx`; here the owner listens on the event bus.
-///
-/// TODO(onboarding): `crate::ui::onboarding` should subscribe to these
-/// (`EventHub` names below) and open the matching flow. Until then pressing
-/// the buttons only logs.
+/// callbacks down from `App.tsx`; here `ui::main_window` listens on the
+/// event bus and opens the matching flow.
 pub mod debug_events {
     /// Payload: `{ "step": "<OnboardingStep>" }`. Open onboarding inert at that screen.
     pub const PREVIEW_ONBOARDING: &str = "debug-preview-onboarding";

@@ -152,7 +152,7 @@ impl MainWindow {
     fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
         let state = AppState::global(cx);
         let flow = AppFlow::global(cx);
-        let footer = cx.new(Footer::new);
+        let footer = cx.new(|cx| Footer::new(window, cx));
         let subscriptions = vec![
             cx.observe(&state, |this, state, cx| {
                 // Leave a section that just got disabled (e.g. debug mode off).
@@ -167,6 +167,30 @@ impl MainWindow {
                 FooterEvent::ShowHistory => this.select(Section::History, cx),
             }),
             cx.observe(&crate::ui::notices::Notices::global(cx), |_, _, cx| cx.notify()),
+            // Debug-section buttons for flows the main window owns.
+            cx.subscribe_in(
+                &crate::ui::events::EventHub::global(cx),
+                window,
+                |_, _, ev: &crate::ui::events::EventPayload, window, cx| {
+                    use crate::ui::settings::debug::debug_events as d;
+                    match &*ev.name {
+                        d::PREVIEW_ONBOARDING => {
+                            let step = ev
+                                .payload
+                                .get("step")
+                                .and_then(|s| s.as_str())
+                                .and_then(|id| {
+                                    onboarding::store::STEP_ORDER.iter().copied().find(|s| s.id() == id)
+                                });
+                            onboarding::preview(cx, step);
+                        }
+                        d::RUN_ONBOARDING => onboarding::run_onboarding(cx),
+                        d::RUN_MODEL_MIGRATION => onboarding::run_model_migration(cx),
+                        d::PREVIEW_WHATS_NEW => crate::ui::whats_new::preview_latest(window, cx),
+                        _ => {}
+                    }
+                },
+            ),
         ];
         let sections = settings::SectionViews::new(window, cx);
         let mut this = Self {

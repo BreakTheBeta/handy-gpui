@@ -4,7 +4,7 @@ use crate::shortcut;
 use crate::TranscriptionCoordinator;
 use log::info;
 use std::sync::Arc;
-use crate::runtime::{AppHandle, Manager};
+use crate::runtime::AppHandle;
 
 // Re-export all utility modules for easy access
 // pub use crate::audio_feedback::*;

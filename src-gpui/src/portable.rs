@@ -6,7 +6,6 @@
 
 use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
-use crate::runtime::Manager;
 
 static PORTABLE_DATA_DIR: OnceLock<Option<PathBuf>> = OnceLock::new();
 static PREVIOUS_HF_HOME: OnceLock<Option<PathBuf>> = OnceLock::new();

@@ -33,7 +33,7 @@ use crate::runtime::AppHandle;
 /// Start GPUI on the main thread. `on_ready` runs once the app has launched.
 /// Never returns until the app quits.
 pub fn run(app: AppHandle, on_ready: impl FnOnce(&mut App) + 'static) {
-    let application = gpui_platform::application().with_assets(gpui_kit_assets::Assets);
+    let application = gpui_platform::application().with_assets(gpui_kit_assets::AllAssets);
 
     let reopen_app = app.clone();
     application.on_reopen(move |cx| {

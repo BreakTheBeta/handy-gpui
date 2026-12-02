@@ -10,7 +10,7 @@
 
 use std::collections::HashMap;
 
-use gpui::{div, prelude::*, px, App, Context, Entity, Global, IntoElement, SharedString, Window};
+use gpui::{div, prelude::*, px, App, Context, Entity, Global, IntoElement, Window};
 use gpui_component::{ActiveTheme as _, Icon, IconName, Sizable as _};
 use serde::Deserialize;
 
@@ -201,6 +201,7 @@ pub enum FooterEvent {
 }
 
 pub struct Footer {
+    model_selector: gpui::Entity<crate::ui::models::ModelSelector>,
     /// Background transcriptions, by History entry id (React
     /// `transcriptionJobsStore`).
     jobs: HashMap<i64, TranscriptionJobStatus>,
@@ -209,7 +210,8 @@ pub struct Footer {
 impl gpui::EventEmitter<FooterEvent> for Footer {}
 
 impl Footer {
-    pub fn new(cx: &mut Context<Self>) -> Self {
+    pub fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
+        let model_selector = cx.new(|cx| crate::ui::models::ModelSelector::new(window, cx));
         let hub = EventHub::global(cx);
         cx.subscribe(&hub, |this, _, ev: &EventPayload, cx| {
             if &*ev.name == "transcription-job" {
@@ -234,7 +236,8 @@ impl Footer {
         cx.observe(&UpdateChecker::global(cx), |_, _, cx| cx.notify()).detach();
         cx.observe(&Notices::global(cx), |_, _, cx| cx.notify()).detach();
         cx.observe(&AppState::global(cx), |_, _, cx| cx.notify()).detach();
-        Self { jobs: HashMap::new() }
+        Self {
+            model_selector, jobs: HashMap::new() }
     }
 
     fn transcription_status(&self, cx: &mut Context<Self>) -> Option<impl IntoElement> {
@@ -378,10 +381,7 @@ impl Render for Footer {
                             .flex()
                             .items_center()
                             .gap_4()
-                            // TODO(gpui-port): ui::models::ModelSelector (React
-                            // `model-selector`) goes here; it is built by the
-                            // models port. Until then this slot is empty.
-                            .child(div().id(SharedString::from("model-selector-slot")))
+                            .child(self.model_selector.clone())
                             .children(self.transcription_status(cx)),
                     )
                     .child(

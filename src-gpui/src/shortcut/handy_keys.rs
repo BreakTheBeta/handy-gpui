@@ -36,7 +36,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{self, Receiver, Sender};
 use std::sync::{Arc, Mutex};
 use std::thread::{self, JoinHandle};
-use crate::runtime::{AppHandle, Emitter, Manager};
+use crate::runtime::{AppHandle, Emitter};
 
 use crate::settings::{self, get_settings, ShortcutBinding};
 

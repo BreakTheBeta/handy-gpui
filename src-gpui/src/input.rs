@@ -1,6 +1,6 @@
 use enigo::{Enigo, Key, Keyboard, Mouse, Settings};
 use std::sync::Mutex;
-use crate::runtime::{AppHandle, Manager};
+use crate::runtime::AppHandle;
 
 #[cfg(target_os = "macos")]
 mod macos {

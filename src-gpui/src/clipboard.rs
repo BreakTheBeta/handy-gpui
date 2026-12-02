@@ -9,7 +9,7 @@ use std::process::Command;
 use std::sync::OnceLock;
 use std::sync::{mpsc, Mutex, PoisonError};
 use std::time::Duration;
-use crate::runtime::{AppHandle, Manager};
+use crate::runtime::AppHandle;
 use crate::runtime::clipboard::ClipboardExt;
 
 #[cfg(target_os = "linux")]

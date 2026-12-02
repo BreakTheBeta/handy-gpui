@@ -21,7 +21,7 @@ use objc2::rc::Retained;
 use objc2::{define_class, msg_send, AnyThread, DefinedClass};
 use objc2_app_kit::{NSPasteboard, NSPasteboardTypeString};
 use objc2_foundation::{NSArray, NSInteger, NSObject, NSString};
-use crate::runtime::{AppHandle, Manager};
+use crate::runtime::AppHandle;
 use crate::runtime::clipboard::ClipboardExt;
 
 use super::{evaluate, send_chord, TxState, WaitDecision};
