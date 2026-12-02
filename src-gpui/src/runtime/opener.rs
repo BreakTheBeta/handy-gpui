@@ -26,7 +26,11 @@ impl Opener {
         }
         #[cfg(not(target_os = "macos"))]
         {
-            let dir = if path.is_dir() { path } else { path.parent().unwrap_or(path) };
+            let dir = if path.is_dir() {
+                path
+            } else {
+                path.parent().unwrap_or(path)
+            };
             open::that_detached(dir).map_err(|e| Error::Other(e.to_string()))
         }
     }

@@ -2,9 +2,9 @@ use crate::managers::{
     history::{HistoryEntry, HistoryManager, PaginatedHistory},
     transcription_jobs::TranscriptionJobManager,
 };
+use crate::runtime::{AppHandle, State};
 use std::path::PathBuf;
 use std::sync::Arc;
-use crate::runtime::{AppHandle, State};
 
 pub async fn get_history_entries(
     _app: AppHandle,

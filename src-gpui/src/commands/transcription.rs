@@ -1,11 +1,11 @@
 use crate::language_detection::LanguageStatus;
 use crate::managers::model::ModelManager;
 use crate::managers::transcription::TranscriptionManager;
+use crate::runtime::{AppHandle, State};
 use crate::settings::{get_settings, write_settings, ModelUnloadTimeout};
 use serde::Serialize;
 use specta::Type;
 use std::sync::Arc;
-use crate::runtime::{AppHandle, State};
 
 #[derive(Serialize, Type)]
 pub struct ModelLoadStatus {

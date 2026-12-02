@@ -1,6 +1,4 @@
 mod actions;
-mod logging;
-mod single_instance;
 #[cfg(all(target_os = "macos", target_arch = "aarch64"))]
 mod apple_intelligence;
 mod audio_feedback;
@@ -17,6 +15,7 @@ mod input;
 mod language_detection;
 mod languages;
 mod llm_client;
+mod logging;
 mod managers;
 mod memory;
 mod notices;
@@ -25,18 +24,19 @@ mod paste_tx;
 pub mod portable;
 #[cfg(target_os = "linux")]
 mod primary_selection;
+pub mod runtime;
 mod secure_input;
 mod settings;
 mod shortcut;
 mod signal_handle;
+mod single_instance;
 mod system_languages;
 mod transcription_coordinator;
 mod transcription_hook;
 mod tray;
 mod tray_i18n;
-mod utils;
-pub mod runtime;
 pub mod ui;
+mod utils;
 
 pub use cli::CliArgs;
 #[cfg(target_os = "linux")]
@@ -180,7 +180,6 @@ fn initialize_core_logic(app_handle: &AppHandle) {
     // Apply the autostart preference (SMAppService login item on macOS 13+,
     // tauri-plugin-autostart elsewhere)
     autostart::apply_autostart(app_handle, settings.autostart_enabled);
-
 }
 
 /// Convert an unexpected panic on the headless worker into a normal CLI
@@ -420,7 +419,6 @@ fn run_headless_transcription(app: &AppHandle, args: &CliArgs) -> i32 {
     0
 }
 
-
 /// Bring the settings window forward, creating it if needed.
 pub fn show_main_window(app: &AppHandle) {
     app.dispatch(|cx| ui::show_main_window(cx));
@@ -431,7 +429,8 @@ pub(crate) fn trigger_update_check(app: AppHandle) -> Result<(), String> {
     if !settings::update_checks_effectively_enabled(&settings) {
         return Ok(());
     }
-    app.emit("check-for-updates", ()).map_err(|e| e.to_string())?;
+    app.emit("check-for-updates", ())
+        .map_err(|e| e.to_string())?;
     Ok(())
 }
 

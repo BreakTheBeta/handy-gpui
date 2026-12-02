@@ -1,3 +1,5 @@
+use crate::runtime::AppHandle;
+use crate::runtime::Event;
 use anyhow::{anyhow, Result};
 use chrono::{DateTime, Local, Utc};
 use log::{debug, error, info, warn};
@@ -7,8 +9,6 @@ use serde::{Deserialize, Serialize};
 use specta::Type;
 use std::fs;
 use std::path::PathBuf;
-use crate::runtime::AppHandle;
-use crate::runtime::Event;
 
 use crate::language_detection::{LanguageDecision, LanguageSource};
 

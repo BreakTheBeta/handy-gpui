@@ -102,7 +102,12 @@ impl Render for KeyboardDiagnostic {
                         div()
                             .flex()
                             .flex_col()
-                            .child(div().text_sm().font_weight(gpui::FontWeight::MEDIUM).child(t(&format!("{p}.title"))))
+                            .child(
+                                div()
+                                    .text_sm()
+                                    .font_weight(gpui::FontWeight::MEDIUM)
+                                    .child(t(&format!("{p}.title"))),
+                            )
                             .child(
                                 div()
                                     .text_xs()
@@ -138,7 +143,11 @@ impl Render for KeyboardDiagnostic {
                         .gap_1()
                         .text_sm()
                         .font_family(theme.mono_font_family.clone())
-                        .child(format!("{}: {}", t(&format!("{p}.secureInputLabel")), secure_input_line(&r)))
+                        .child(format!(
+                            "{}: {}",
+                            t(&format!("{p}.secureInputLabel")),
+                            secure_input_line(&r)
+                        ))
                         .child(format!(
                             "{}: {} · {}: {} · {}: {} · {}: {}",
                             t(&format!("{p}.keyDown")),
@@ -282,10 +291,22 @@ mod tests {
     #[test]
     fn verdicts_match_react() {
         let p = "settings.debug.keyboardDiagnostic";
-        assert_eq!(verdict(&report(true, 0, 3, 0)), t(&format!("{p}.verdictBlocked")));
-        assert_eq!(verdict(&report(false, 0, 3, 0)), t(&format!("{p}.verdictSuspicious")));
-        assert_eq!(verdict(&report(false, 0, 0, 0)), t(&format!("{p}.verdictNoEvents")));
-        assert_eq!(verdict(&report(false, 4, 0, 0)), t(&format!("{p}.verdictOk")));
+        assert_eq!(
+            verdict(&report(true, 0, 3, 0)),
+            t(&format!("{p}.verdictBlocked"))
+        );
+        assert_eq!(
+            verdict(&report(false, 0, 3, 0)),
+            t(&format!("{p}.verdictSuspicious"))
+        );
+        assert_eq!(
+            verdict(&report(false, 0, 0, 0)),
+            t(&format!("{p}.verdictNoEvents"))
+        );
+        assert_eq!(
+            verdict(&report(false, 4, 0, 0)),
+            t(&format!("{p}.verdictOk"))
+        );
     }
 
     #[test]

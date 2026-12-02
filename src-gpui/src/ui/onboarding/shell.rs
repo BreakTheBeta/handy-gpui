@@ -39,19 +39,16 @@ impl Shell {
     pub fn render(self, body: impl IntoElement, cx: &App) -> AnyElement {
         let theme = cx.theme().clone();
         let dashes = self.progress.map(|(index, count)| {
-            div()
-                .flex()
-                .gap(px(6.))
-                .children((0..count).map(|i| {
-                    let (w, color) = if i == index {
-                        (28., theme.primary)
-                    } else if i < index {
-                        (14., theme.muted_foreground)
-                    } else {
-                        (14., theme.border)
-                    };
-                    div().h(px(4.)).w(px(w)).rounded(px(2.)).bg(color)
-                }))
+            div().flex().gap(px(6.)).children((0..count).map(|i| {
+                let (w, color) = if i == index {
+                    (28., theme.primary)
+                } else if i < index {
+                    (14., theme.muted_foreground)
+                } else {
+                    (14., theme.border)
+                };
+                div().h(px(4.)).w(px(w)).rounded(px(2.)).bg(color)
+            }))
         });
         let left = self.left.or_else(|| {
             self.on_back.map(|back| {
@@ -88,7 +85,11 @@ impl Shell {
                             .justify_between()
                             .pl(px(28.))
                             .pr(px(20.))
-                            .child(dashes.map(|d| d.into_any_element()).unwrap_or_else(|| div().into_any_element()))
+                            .child(
+                                dashes
+                                    .map(|d| d.into_any_element())
+                                    .unwrap_or_else(|| div().into_any_element()),
+                            )
                             .children(self.pill),
                     )
                     .child(div().flex_1().min_h_0().child(body))
@@ -304,7 +305,11 @@ pub fn keycaps(binding: &str, pressed: bool, cx: &App) -> AnyElement {
                 .border_1()
                 .border_b_2()
                 .border_color(theme.border)
-                .bg(if pressed { theme.accent } else { theme.secondary })
+                .bg(if pressed {
+                    theme.accent
+                } else {
+                    theme.secondary
+                })
                 .text_sm()
                 .font_weight(gpui::FontWeight::SEMIBOLD)
                 .child(label)
@@ -333,4 +338,3 @@ pub fn language_name(code: &str) -> String {
     }
     crate::languages::language_name(code)
 }
-

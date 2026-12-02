@@ -239,20 +239,32 @@ impl Permissions {
         }
         // The first check: decides whether the Permissions screen is in the flow.
         let entity = cx.entity();
-        crate::ui::spawn_backend(cx, |_| read(), move |(acc, mic), cx| {
-            if acc {
-                initialize_input(cx);
-            }
-            entity.update(cx, |p, cx| {
-                p.accessibility = if acc { PermissionStatus::Granted } else { PermissionStatus::Needed };
-                p.microphone = if mic { PermissionStatus::Granted } else { PermissionStatus::Needed };
-                if p.platform == PermissionPlatform::Windows {
-                    p.accessibility = PermissionStatus::Granted;
+        crate::ui::spawn_backend(
+            cx,
+            |_| read(),
+            move |(acc, mic), cx| {
+                if acc {
+                    initialize_input(cx);
                 }
-                p.needed = !p.all_granted();
-                cx.notify();
-            });
-        });
+                entity.update(cx, |p, cx| {
+                    p.accessibility = if acc {
+                        PermissionStatus::Granted
+                    } else {
+                        PermissionStatus::Needed
+                    };
+                    p.microphone = if mic {
+                        PermissionStatus::Granted
+                    } else {
+                        PermissionStatus::Needed
+                    };
+                    if p.platform == PermissionPlatform::Windows {
+                        p.accessibility = PermissionStatus::Granted;
+                    }
+                    p.needed = !p.all_granted();
+                    cx.notify();
+                });
+            },
+        );
         this
     }
 
@@ -360,10 +372,7 @@ impl Permissions {
             && self
                 .waiting_since
                 .is_some_and(|since| since.elapsed() >= WAITING_TIMEOUT);
-        let prompt_skipped = active
-            && self
-                .mic_prompt_check
-                .is_some_and(|at| Instant::now() >= at);
+        let prompt_skipped = active && self.mic_prompt_check.is_some_and(|at| Instant::now() >= at);
         if prompt_skipped {
             self.mic_prompt_check = None;
         }

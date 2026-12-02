@@ -279,7 +279,7 @@ mod tests {
         // with 120 ms packets, the largest Opus allows.
         for name in ["tone_440hz_mono.opus", "tone_440hz_stereo_120ms.webm"] {
             let path = Path::new(env!("CARGO_MANIFEST_DIR"))
-                .join("../src-tauri/tests/fixtures")
+                .join("tests/fixtures")
                 .join(name);
 
             let samples = decode_audio_file(&path).unwrap();

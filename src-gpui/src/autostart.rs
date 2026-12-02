@@ -69,9 +69,9 @@ fn launcher() -> Result<auto_launch::AutoLaunch, String> {
 mod macos {
     use std::path::{Path, PathBuf};
 
+    use crate::runtime::AppHandle;
     use objc2::runtime::AnyClass;
     use objc2_service_management::{SMAppService, SMAppServiceStatus};
-    use crate::runtime::AppHandle;
 
     /// `SMAppService` requires macOS 13. The ServiceManagement framework is
     /// linked unconditionally (it has existed since 10.6), so looking up the

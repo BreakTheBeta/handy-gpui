@@ -201,11 +201,10 @@ impl Render for LiveLogViewer {
                         t("settings.debug.liveLogs.live")
                     })
                     .child("·")
-                    .child(
-                        div()
-                            .truncate()
-                            .child(t_with("settings.debug.liveLogs.lineCount", &[("count", &count)])),
-                    ),
+                    .child(div().truncate().child(t_with(
+                        "settings.debug.liveLogs.lineCount",
+                        &[("count", &count)],
+                    ))),
             )
             .child(
                 div()
@@ -267,35 +266,37 @@ impl Render for LiveLogViewer {
                         .text_color(tag_color)
                         .child(level_tag(line.level)),
                 )
-                .child(div().min_w_0().flex_1().text_color(msg_color).child(line.message.clone()))
+                .child(
+                    div()
+                        .min_w_0()
+                        .flex_1()
+                        .text_color(msg_color)
+                        .child(line.message.clone()),
+                )
         });
 
-        div()
-            .flex()
-            .flex_col()
-            .child(toolbar)
-            .child(
-                div()
-                    .id("live-log-scroll")
-                    .h(px(288.))
-                    .overflow_y_scroll()
-                    .track_scroll(&self.scroll)
-                    .rounded(px(8.))
-                    .border_1()
-                    .border_color(theme.border)
-                    .bg(theme.secondary)
-                    .p_3()
-                    .font_family(theme.mono_font_family.clone())
-                    .text_xs()
-                    .when(empty, |el| {
-                        el.child(
-                            div()
-                                .text_color(theme.muted_foreground)
-                                .child(t("settings.debug.liveLogs.empty")),
-                        )
-                    })
-                    .children(lines),
-            )
+        div().flex().flex_col().child(toolbar).child(
+            div()
+                .id("live-log-scroll")
+                .h(px(288.))
+                .overflow_y_scroll()
+                .track_scroll(&self.scroll)
+                .rounded(px(8.))
+                .border_1()
+                .border_color(theme.border)
+                .bg(theme.secondary)
+                .p_3()
+                .font_family(theme.mono_font_family.clone())
+                .text_xs()
+                .when(empty, |el| {
+                    el.child(
+                        div()
+                            .text_color(theme.muted_foreground)
+                            .child(t("settings.debug.liveLogs.empty")),
+                    )
+                })
+                .children(lines),
+        )
     }
 }
 

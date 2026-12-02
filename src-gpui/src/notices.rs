@@ -7,14 +7,14 @@
 //! [`raise_without_overlay`].
 
 use crate::overlay;
+use crate::runtime::Event;
+use crate::runtime::{AppHandle, State};
 use crate::tray;
 use crate::tray_i18n::TrayStrings;
 use log::warn;
 use serde::{Deserialize, Serialize};
 use specta::Type;
 use std::sync::{Mutex, MutexGuard, PoisonError};
-use crate::runtime::{AppHandle, State};
-use crate::runtime::Event;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, Type)]
 #[serde(rename_all = "lowercase")]

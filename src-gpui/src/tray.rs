@@ -930,7 +930,7 @@ mod tests {
     #[test]
     fn the_badge_shows_at_idle_only_and_exists() {
         // Resources are shared with the Tauri tree.
-        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../src-tauri");
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).to_path_buf();
         for theme in [AppTheme::Dark, AppTheme::Light, AppTheme::Colored] {
             let badged = get_icon_path(theme.clone(), TrayIconState::Idle, true);
             assert_ne!(
@@ -947,7 +947,7 @@ mod tests {
 
     #[test]
     fn every_tray_icon_decodes() {
-        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../src-tauri");
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).to_path_buf();
         for theme in [AppTheme::Dark, AppTheme::Light, AppTheme::Colored] {
             for state in [
                 TrayIconState::Idle,

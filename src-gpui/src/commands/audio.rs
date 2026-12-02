@@ -1,12 +1,12 @@
 use crate::audio_feedback;
 use crate::audio_toolkit::audio::list_output_devices;
 use crate::managers::audio::{AudioRecordingManager, MicrophoneMode};
+use crate::runtime::AppHandle;
 use crate::settings::{get_settings, write_settings};
 use log::warn;
 use serde::{Deserialize, Serialize};
 use specta::Type;
 use std::sync::Arc;
-use crate::runtime::AppHandle;
 
 #[cfg(target_os = "windows")]
 use winreg::{

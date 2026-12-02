@@ -14,7 +14,10 @@ const NOTES: &[(&str, &str)] = &[
     ("0.9.0.md", include_str!("../../release-notes/0.9.0.md")),
     ("0.9.7.md", include_str!("../../release-notes/0.9.7.md")),
     ("0.10.0.md", include_str!("../../release-notes/0.10.0.md")),
-    ("0.10.1.linux.md", include_str!("../../release-notes/0.10.1.linux.md")),
+    (
+        "0.10.1.linux.md",
+        include_str!("../../release-notes/0.10.1.linux.md"),
+    ),
 ];
 
 #[derive(Clone, Debug, PartialEq)]
@@ -59,13 +62,23 @@ fn notes_for_platform() -> Vec<ReleaseNote> {
     versions
         .into_iter()
         .filter_map(|version| {
-            let shared = NOTES.iter().find(|(f, _)| *f == format!("{version}.md")).map(|n| n.1);
+            let shared = NOTES
+                .iter()
+                .find(|(f, _)| *f == format!("{version}.md"))
+                .map(|n| n.1);
             let own = NOTES
                 .iter()
                 .find(|(f, _)| *f == format!("{version}.{}.md", platform()))
                 .map(|n| n.1);
-            let sections: Vec<&str> = [shared, own].into_iter().flatten().filter(|s| !s.trim().is_empty()).collect();
-            (!sections.is_empty()).then(|| ReleaseNote { version, markdown: sections.join("\n\n") })
+            let sections: Vec<&str> = [shared, own]
+                .into_iter()
+                .flatten()
+                .filter(|s| !s.trim().is_empty())
+                .collect();
+            (!sections.is_empty()).then(|| ReleaseNote {
+                version,
+                markdown: sections.join("\n\n"),
+            })
         })
         .collect()
 }
@@ -88,8 +101,10 @@ pub fn gate(shown: &mut Option<String>, window: &mut Window, cx: &mut App) {
     if !settings.show_whats_new_on_update {
         return;
     }
-    let Some(note) = find_release_note_to_show(env!("CARGO_PKG_VERSION"), &settings.whats_new_last_seen_version)
-    else {
+    let Some(note) = find_release_note_to_show(
+        env!("CARGO_PKG_VERSION"),
+        &settings.whats_new_last_seen_version,
+    ) else {
         return;
     };
     if shown.as_deref() == Some(note.version.as_str()) {
@@ -137,7 +152,11 @@ mod tests {
     #[test]
     fn shows_the_newest_unseen_note() {
         let note = find_release_note_to_show("0.10.2", "0.9.7").unwrap();
-        let newest = if cfg!(target_os = "linux") { "0.10.1" } else { "0.10.0" };
+        let newest = if cfg!(target_os = "linux") {
+            "0.10.1"
+        } else {
+            "0.10.0"
+        };
         assert_eq!(note.version, newest);
         assert!(find_release_note_to_show("0.9.0", "0.9.0").is_none());
     }

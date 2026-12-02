@@ -103,8 +103,11 @@ pub(crate) fn build_menu(
         enabled: true,
         accel: Some(Accel::Settings),
     };
-    let check_updates_i =
-        MenuEntry::item("check_updates", &strings.check_updates, inputs.update_checks_enabled);
+    let check_updates_i = MenuEntry::item(
+        "check_updates",
+        &strings.check_updates,
+        inputs.update_checks_enabled,
+    );
     let copy_last_transcript_i =
         MenuEntry::item("copy_last_transcript", &strings.copy_last_transcript, true);
     let quit_i = MenuEntry::Item {
@@ -192,7 +195,10 @@ pub(crate) fn build_menu(
     let mut position = 2;
     if let Some(label) = secure_input_label {
         tooltip = format!("{tooltip} — {label}");
-        menu.insert(position, MenuEntry::item("secure_input_warning", label, true));
+        menu.insert(
+            position,
+            MenuEntry::item("secure_input_warning", label, true),
+        );
         position += 1;
     }
     if let Some(notice) = notice_line {
@@ -323,13 +329,22 @@ mod tests {
             others: vec![("de".into(), "German".into())],
         });
         let (menu, _) = build_menu(&input, false);
-        assert_eq!(ids(&menu)[4..7], ["model_submenu", "language_submenu", "unload_model"]);
+        assert_eq!(
+            ids(&menu)[4..7],
+            ["model_submenu", "language_submenu", "unload_model"]
+        );
         let MenuEntry::Submenu { items, .. } = &menu[5] else {
             panic!("language submenu");
         };
         assert_eq!(
             ids(items),
-            ["language_select:auto", "-", "language_select:en", "-", "language_others"]
+            [
+                "language_select:auto",
+                "-",
+                "language_select:en",
+                "-",
+                "language_others"
+            ]
         );
     }
 
@@ -347,7 +362,14 @@ mod tests {
         let (menu, tooltip) = build_menu(&input, false);
         assert_eq!(
             ids(&menu)[..6],
-            ["version", "-", "secure_input_warning", "notice", "-", "copy_last_transcript"]
+            [
+                "version",
+                "-",
+                "secure_input_warning",
+                "notice",
+                "-",
+                "copy_last_transcript"
+            ]
         );
         assert!(tooltip.contains(" — "));
     }

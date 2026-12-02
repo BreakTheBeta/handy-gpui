@@ -625,38 +625,7 @@ pub fn theme(s: &AppSettings) -> Row {
     ))
 }
 
-/// UI languages with their own and English names, in the React order.
-const UI_LANGUAGES: &[(&str, &str, &str)] = &[
-    ("en", "English", "English"),
-    ("zh", "Simplified Chinese", "简体中文"),
-    ("zh-TW", "Traditional Chinese", "繁體中文"),
-    ("es", "Spanish", "Español"),
-    ("fr", "French", "Français"),
-    ("de", "German", "Deutsch"),
-    ("ja", "Japanese", "日本語"),
-    ("ko", "Korean", "한국어"),
-    ("vi", "Vietnamese", "Tiếng Việt"),
-    ("pl", "Polish", "Polski"),
-    ("it", "Italian", "Italiano"),
-    ("ru", "Russian", "Русский"),
-    ("uk", "Ukrainian", "Українська"),
-    ("pt", "Portuguese", "Português"),
-    ("cs", "Czech", "Čeština"),
-    ("tr", "Turkish", "Türkçe"),
-    ("ar", "Arabic", "العربية"),
-    ("he", "Hebrew", "עברית"),
-    ("sv", "Swedish", "Svenska"),
-    ("bg", "Bulgarian", "Български"),
-    ("nl", "Dutch", "Nederlands"),
-    ("ne", "Nepali", "नेपाली"),
-    ("hi", "Hindi", "हिन्दी"),
-    ("da", "Danish", "Dansk"),
-    ("ca", "Catalan", "Català"),
-    ("id", "Indonesian", "Bahasa Indonesia"),
-    ("th", "Thai", "ไทย"),
-    ("hu", "Hungarian", "Magyar"),
-    ("hy", "Armenian", "Հայերեն"),
-];
+use crate::ui::i18n::APP_LANGUAGES as UI_LANGUAGES;
 
 /// The app's own language. Switches at once and re-renders every window.
 pub fn app_language(s: &AppSettings) -> Row {

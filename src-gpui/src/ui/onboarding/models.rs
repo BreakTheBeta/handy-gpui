@@ -52,8 +52,10 @@ impl Models {
         }
         let entity = cx.new(|cx| {
             let hub = EventHub::global(cx);
-            cx.subscribe(&hub, |this: &mut Models, _, ev: &EventPayload, cx| this.on_event(ev, cx))
-                .detach();
+            cx.subscribe(&hub, |this: &mut Models, _, ev: &EventPayload, cx| {
+                this.on_event(ev, cx)
+            })
+            .detach();
             Models {
                 infos: Vec::new(),
                 current_model: crate::ui::state::AppState::settings(cx).selected_model,

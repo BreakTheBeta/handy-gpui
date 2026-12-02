@@ -1,8 +1,8 @@
+use crate::runtime::AppHandle;
 use crate::TranscriptionCoordinator;
 #[cfg(unix)]
 use log::debug;
 use log::warn;
-use crate::runtime::AppHandle;
 
 #[cfg(target_os = "macos")]
 use signal_hook::consts::SIGUSR1;

@@ -18,9 +18,9 @@
 //! - exposes a count-only keyboard diagnostic for the debug window. Only
 //!   event *kinds* are counted — key identity is never logged or returned.
 
+use crate::runtime::{AppHandle, Emitter};
 use serde::Serialize;
 use specta::Type;
-use crate::runtime::{AppHandle, Emitter};
 
 #[derive(Debug, Clone, Serialize, Type)]
 pub struct SecureInputStatus {

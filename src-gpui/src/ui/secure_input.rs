@@ -28,7 +28,8 @@ struct Status {
 impl Status {
     /// Only warn when the user is actually impacted.
     fn impacted(&self) -> bool {
-        (self.sustained && (!self.degraded_bindings.is_empty() || !self.uncovered_bindings.is_empty()))
+        (self.sustained
+            && (!self.degraded_bindings.is_empty() || !self.uncovered_bindings.is_empty()))
             || self.recorder_blocked
     }
 }
@@ -64,7 +65,10 @@ impl SecureInputWarning {
                 }
             },
         );
-        Self { status: None, dismissed: false }
+        Self {
+            status: None,
+            dismissed: false,
+        }
     }
 
     fn set(&mut self, status: Status, cx: &mut Context<Self>) {
@@ -79,12 +83,19 @@ impl SecureInputWarning {
 
 impl Render for SecureInputWarning {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let Some(status) = self.status.clone().filter(|s| s.impacted() && !self.dismissed) else {
+        let Some(status) = self
+            .status
+            .clone()
+            .filter(|s| s.impacted() && !self.dismissed)
+        else {
             return div().into_any_element();
         };
         let theme = cx.theme().clone();
-        let mut affected: Vec<&String> =
-            status.uncovered_bindings.iter().chain(&status.degraded_bindings).collect();
+        let mut affected: Vec<&String> = status
+            .uncovered_bindings
+            .iter()
+            .chain(&status.degraded_bindings)
+            .collect();
         affected.sort();
         affected.dedup();
         let count = affected.len();
@@ -95,8 +106,13 @@ impl Render for SecureInputWarning {
                 &format!("secureInput.blockedWithCulprit_{suffix}"),
                 &[("name", name), ("count", &n)],
             ),
-            (true, None) => t_with(&format!("secureInput.blockedNoCulprit_{suffix}"), &[("count", &n)]),
-            (false, Some(name)) => t_with("secureInput.recorderBlockedWithCulprit", &[("name", name)]),
+            (true, None) => t_with(
+                &format!("secureInput.blockedNoCulprit_{suffix}"),
+                &[("count", &n)],
+            ),
+            (false, Some(name)) => {
+                t_with("secureInput.recorderBlockedWithCulprit", &[("name", name)])
+            }
             (false, None) => t("secureInput.recorderBlockedNoCulprit"),
         };
         div()
@@ -111,7 +127,14 @@ impl Render for SecureInputWarning {
                     .items_center()
                     .gap_3()
                     .child(Icon::new(IconName::TriangleAlert).text_color(theme.warning))
-                    .child(div().flex_1().min_w_0().text_sm().font_weight(gpui::FontWeight::MEDIUM).child(message))
+                    .child(
+                        div()
+                            .flex_1()
+                            .min_w_0()
+                            .text_sm()
+                            .font_weight(gpui::FontWeight::MEDIUM)
+                            .child(message),
+                    )
                     .child(
                         div()
                             .id("secure-input-help")

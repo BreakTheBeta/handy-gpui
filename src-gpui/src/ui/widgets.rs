@@ -62,7 +62,12 @@ pub fn setting_row(
                 .flex_col()
                 .gap_0p5()
                 .flex_1()
-                .child(div().text_sm().font_weight(gpui::FontWeight::MEDIUM).child(title.into()))
+                .child(
+                    div()
+                        .text_sm()
+                        .font_weight(gpui::FontWeight::MEDIUM)
+                        .child(title.into()),
+                )
                 .when_some(description, |el, d| {
                     el.child(div().text_xs().text_color(theme.muted_foreground).child(d))
                 }),

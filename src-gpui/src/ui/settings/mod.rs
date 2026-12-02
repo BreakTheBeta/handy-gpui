@@ -96,10 +96,16 @@ pub struct SectionViews {
 impl SectionViews {
     pub fn new<T: 'static>(window: &mut Window, cx: &mut Context<T>) -> Self {
         Self {
-            general: cx.new(|cx| general::GeneralSettings::new(window, cx)).into(),
-            history: cx.new(|cx| history::HistorySettings::new(window, cx)).into(),
+            general: cx
+                .new(|cx| general::GeneralSettings::new(window, cx))
+                .into(),
+            history: cx
+                .new(|cx| history::HistorySettings::new(window, cx))
+                .into(),
             models: cx.new(|cx| models::ModelsSettings::new(window, cx)).into(),
-            advanced: cx.new(|cx| advanced::AdvancedSettings::new(window, cx)).into(),
+            advanced: cx
+                .new(|cx| advanced::AdvancedSettings::new(window, cx))
+                .into(),
             post_processing: cx
                 .new(|cx| post_processing::PostProcessingSettings::new(window, cx))
                 .into(),

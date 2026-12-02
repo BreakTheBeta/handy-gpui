@@ -5,8 +5,8 @@ pub mod keyboard;
 pub mod live_logs;
 
 use gpui::{
-    div, prelude::*, px, AnyElement, App, Context, Entity, IntoElement, SharedString,
-    Subscription, Window,
+    div, prelude::*, px, AnyElement, App, Context, Entity, IntoElement, SharedString, Subscription,
+    Window,
 };
 use gpui_component::button::{Button, ButtonVariants as _};
 use gpui_component::switch::Switch;
@@ -112,7 +112,9 @@ impl DebugSettings {
                 let Ok(level) = serde_json::from_value(serde_json::json!(value.as_ref())) else {
                     return;
                 };
-                AppState::apply(cx, move |app| crate::commands::set_log_level(app.clone(), level));
+                AppState::apply(cx, move |app| {
+                    crate::commands::set_log_level(app.clone(), level)
+                });
             },
         );
         subs.push(sub);
@@ -120,7 +122,12 @@ impl DebugSettings {
         let (onboarding_preview, sub) = new_select(
             ONBOARDING_STEPS
                 .iter()
-                .map(|s| Opt::new(*s, t(&format!("settings.debug.onboardingPreview.screens.{s}"))))
+                .map(|s| {
+                    Opt::new(
+                        *s,
+                        t(&format!("settings.debug.onboardingPreview.screens.{s}")),
+                    )
+                })
                 .collect(),
             None,
             window,
@@ -133,7 +140,8 @@ impl DebugSettings {
                     },
                 );
                 // Back to the placeholder: this is an action, not a setting.
-                this.onboarding_preview.update(cx, |s, cx| s.set_selected_index(None, window, cx));
+                this.onboarding_preview
+                    .update(cx, |s, cx| s.set_selected_index(None, window, cx));
             },
         );
         subs.push(sub);
@@ -152,22 +160,16 @@ impl DebugSettings {
         );
         subs.push(sub);
 
-        let (clamshell, sub) = new_select(
-            Vec::new(),
-            None,
-            window,
-            cx,
-            |_, value, _, cx| {
-                let value = if value.as_ref() == "Default" {
-                    "default".to_string()
-                } else {
-                    value.to_string()
-                };
-                AppState::apply(cx, move |app| {
-                    crate::commands::audio::set_clamshell_microphone(app.clone(), value)
-                });
-            },
-        );
+        let (clamshell, sub) = new_select(Vec::new(), None, window, cx, |_, value, _, cx| {
+            let value = if value.as_ref() == "Default" {
+                "default".to_string()
+            } else {
+                value.to_string()
+            };
+            AppState::apply(cx, move |app| {
+                crate::commands::audio::set_clamshell_microphone(app.clone(), value)
+            });
+        });
         subs.push(sub);
 
         let state = AppState::global(cx);
@@ -210,9 +212,7 @@ impl DebugSettings {
         o
     }
 
-    fn build_sliders(
-        cx: &mut Context<Self>,
-    ) -> Vec<(SettingSlider, ResetFn)> {
+    fn build_sliders(cx: &mut Context<Self>) -> Vec<(SettingSlider, ResetFn)> {
         use crate::shortcut as sc;
         vec![
             (
@@ -227,7 +227,10 @@ impl DebugSettings {
                     cx,
                 ),
                 |app, d| {
-                    sc::change_word_correction_threshold_setting(app.clone(), d.word_correction_threshold)
+                    sc::change_word_correction_threshold_setting(
+                        app.clone(),
+                        d.word_correction_threshold,
+                    )
                 },
             ),
             (
@@ -254,7 +257,9 @@ impl DebugSettings {
                     ms,
                     cx,
                 ),
-                |app, d| sc::change_paste_delay_after_ms_setting(app.clone(), d.paste_delay_after_ms),
+                |app, d| {
+                    sc::change_paste_delay_after_ms_setting(app.clone(), d.paste_delay_after_ms)
+                },
             ),
             (
                 SettingSlider::new(
@@ -276,11 +281,18 @@ impl DebugSettings {
                     "settings.debug.recordingBuffer.description",
                     (0.0, 1500.0, 50.0),
                     |s| s.extra_recording_buffer_ms as f32,
-                    |app, v| sc::change_extra_recording_buffer_setting(app.clone(), v.round() as u64),
+                    |app, v| {
+                        sc::change_extra_recording_buffer_setting(app.clone(), v.round() as u64)
+                    },
                     ms,
                     cx,
                 ),
-                |app, d| sc::change_extra_recording_buffer_setting(app.clone(), d.extra_recording_buffer_ms),
+                |app, d| {
+                    sc::change_extra_recording_buffer_setting(
+                        app.clone(),
+                        d.extra_recording_buffer_ms,
+                    )
+                },
             ),
             (
                 SettingSlider::new(
@@ -289,12 +301,17 @@ impl DebugSettings {
                     "settings.debug.languageDetectionWindow.description",
                     (2.0, 30.0, 1.0),
                     |s| s.language_detection_window_secs as f32,
-                    |app, v| sc::change_language_detection_window_setting(app.clone(), v.round() as u32),
+                    |app, v| {
+                        sc::change_language_detection_window_setting(app.clone(), v.round() as u32)
+                    },
                     secs,
                     cx,
                 ),
                 |app, d| {
-                    sc::change_language_detection_window_setting(app.clone(), d.language_detection_window_secs)
+                    sc::change_language_detection_window_setting(
+                        app.clone(),
+                        d.language_detection_window_secs,
+                    )
                 },
             ),
         ]
@@ -327,8 +344,9 @@ impl DebugSettings {
         crate::ui::spawn_backend(
             cx,
             |app| {
-                let v = serde_json::to_value(crate::commands::audio::check_custom_sounds(app.clone()))
-                    .unwrap_or_default();
+                let v =
+                    serde_json::to_value(crate::commands::audio::check_custom_sounds(app.clone()))
+                        .unwrap_or_default();
                 v["start"].as_bool().unwrap_or(false) && v["stop"].as_bool().unwrap_or(false)
             },
             move |custom, cx| {
@@ -431,7 +449,11 @@ impl Render for DebugSettings {
             });
         }
         if std::mem::take(&mut self.mic_items_dirty) {
-            let items: Vec<Opt> = self.microphones.iter().map(|m| Opt::new(m.clone(), m.clone())).collect();
+            let items: Vec<Opt> = self
+                .microphones
+                .iter()
+                .map(|m| Opt::new(m.clone(), m.clone()))
+                .collect();
             let current = SharedString::from(Self::clamshell_value(&s));
             self.clamshell.update(cx, |st, cx| {
                 st.set_items(items, window, cx);
@@ -518,9 +540,13 @@ impl Render for DebugSettings {
                             crate::ui::spawn_backend_async(
                                 cx,
                                 |app| async move {
-                                    crate::commands::audio::play_test_sound(app.clone(), "start".into())
+                                    crate::commands::audio::play_test_sound(
+                                        app.clone(),
+                                        "start".into(),
+                                    )
+                                    .await;
+                                    crate::commands::audio::play_test_sound(app, "stop".into())
                                         .await;
-                                    crate::commands::audio::play_test_sound(app, "stop".into()).await;
                                 },
                                 |_, _| {},
                             );
@@ -646,7 +672,11 @@ impl Render for DebugSettings {
             .flex_col()
             .gap_6()
             .w_full()
-            .child(settings_group(Some(t("settings.debug.title").into()), rows, cx))
+            .child(settings_group(
+                Some(t("settings.debug.title").into()),
+                rows,
+                cx,
+            ))
             .child(div().h(px(1.)))
     }
 }

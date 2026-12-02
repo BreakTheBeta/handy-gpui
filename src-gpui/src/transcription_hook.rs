@@ -1,12 +1,12 @@
 //! Optional user hook: `<app data dir>/hooks/transcription` receives the text
 //! about to be pasted on stdin, and its stdout is pasted instead.
 
+use crate::runtime::AppHandle;
 use anyhow::Context;
 use log::error;
 use std::path::Path;
 use std::process::Stdio;
 use std::time::Duration;
-use crate::runtime::AppHandle;
 use tokio::io::AsyncWriteExt;
 use tokio::process::Command;
 

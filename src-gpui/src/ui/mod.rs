@@ -112,8 +112,11 @@ where
 }
 
 /// Like [`spawn_backend`] for async backend functions, run on the tokio runtime.
-pub fn spawn_backend_async<R, Fut, W>(cx: &mut App, work: W, done: impl FnOnce(R, &mut App) + 'static)
-where
+pub fn spawn_backend_async<R, Fut, W>(
+    cx: &mut App,
+    work: W,
+    done: impl FnOnce(R, &mut App) + 'static,
+) where
     R: Send + 'static,
     Fut: std::future::Future<Output = R> + Send + 'static,
     W: FnOnce(AppHandle) -> Fut + Send + 'static,

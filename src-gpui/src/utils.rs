@@ -1,10 +1,10 @@
 use crate::managers::audio::AudioRecordingManager;
 use crate::managers::transcription::TranscriptionManager;
+use crate::runtime::AppHandle;
 use crate::shortcut;
 use crate::TranscriptionCoordinator;
 use log::info;
 use std::sync::Arc;
-use crate::runtime::AppHandle;
 
 // Re-export all utility modules for easy access
 // pub use crate::audio_feedback::*;
@@ -24,7 +24,6 @@ pub fn redact_text(text: &str) -> &str {
 
 /// Main window's opening and minimum page size, in logical pixels.
 pub const MAIN_WINDOW_SIZE: (f64, f64) = (720.0, 600.0);
-
 
 #[cfg(any(test, all(target_os = "windows", target_arch = "x86_64")))]
 const IMAGE_FILE_MACHINE_ARM64: u16 = 0xaa64;

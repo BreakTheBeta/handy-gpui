@@ -10,8 +10,8 @@ use std::rc::Rc;
 use std::time::Duration;
 
 use gpui::{
-    div, prelude::*, px, AnyElement, App, Context, Entity, Global, IntoElement,
-    SharedString, Window,
+    div, prelude::*, px, AnyElement, App, Context, Entity, Global, IntoElement, SharedString,
+    Window,
 };
 use gpui_component::{ActiveTheme as _, Icon, IconName, Sizable as _};
 
@@ -152,7 +152,11 @@ impl Notices {
     pub fn notify(&mut self, options: NotifyOptions, cx: &mut Context<Self>) {
         // The same failure twice is one row.
         let id = options.key.clone().unwrap_or_else(|| {
-            format!("{}|{}", options.title, options.detail.clone().unwrap_or_default())
+            format!(
+                "{}|{}",
+                options.title,
+                options.detail.clone().unwrap_or_default()
+            )
         });
         self.local.retain(|n| n.id != id);
         self.local.insert(
@@ -285,9 +289,10 @@ pub fn notice_display(code: NoticeCode) -> (String, Option<String>) {
             Some("errors.pasteBlockedElevated"),
         ),
         NoticeCode::NoMicrophone => ("errors.noInputDeviceTitle", Some("errors.noInputDevice")),
-        NoticeCode::MicrophoneSilent => {
-            ("errors.microphoneSilentTitle", Some("errors.microphoneSilent"))
-        }
+        NoticeCode::MicrophoneSilent => (
+            "errors.microphoneSilentTitle",
+            Some("errors.microphoneSilent"),
+        ),
         NoticeCode::MicPermissionDenied => {
             let platform = if cfg!(target_os = "macos") {
                 "macos"
@@ -306,13 +311,18 @@ pub fn notice_display(code: NoticeCode) -> (String, Option<String>) {
             return (t("errors.micPermissionDeniedTitle"), Some(text));
         }
         NoticeCode::RecordingFailed => ("errors.recordingFailedTitle", None),
-        NoticeCode::ModelLoadFailed => ("errors.modelLoadFailedTitle", Some("errors.modelLoadFailed")),
-        NoticeCode::NoModelSelected => {
-            ("errors.noModelSelectedTitle", Some("errors.noModelSelected"))
-        }
-        NoticeCode::PostProcessFailed => {
-            ("errors.postProcessFailedTitle", Some("errors.postProcessFailed"))
-        }
+        NoticeCode::ModelLoadFailed => (
+            "errors.modelLoadFailedTitle",
+            Some("errors.modelLoadFailed"),
+        ),
+        NoticeCode::NoModelSelected => (
+            "errors.noModelSelectedTitle",
+            Some("errors.noModelSelected"),
+        ),
+        NoticeCode::PostProcessFailed => (
+            "errors.postProcessFailedTitle",
+            Some("errors.postProcessFailed"),
+        ),
         NoticeCode::FileTranscriptionFailed => ("errors.fileTranscriptionFailedTitle", None),
         NoticeCode::FilePostProcessFailed => (
             "errors.filePostProcessFailedTitle",
@@ -338,7 +348,11 @@ pub fn render_panel(cx: &mut App) -> Option<AnyElement> {
     let entity = Notices::global(cx);
     let n = entity.read(cx);
     let mut rows: Vec<Row> = Vec::new();
-    for local in n.local.iter().filter(|l| n.shown(&ToastId::Local(l.id.clone()))) {
+    for local in n
+        .local
+        .iter()
+        .filter(|l| n.shown(&ToastId::Local(l.id.clone())))
+    {
         let id = local.id.clone();
         let e = entity.clone();
         rows.push(Row {
@@ -351,7 +365,11 @@ pub fn render_panel(cx: &mut App) -> Option<AnyElement> {
             dismiss: Rc::new(move |cx| e.update(cx, |n, cx| n.clear_local(&id, cx))),
         });
     }
-    for notice in n.notices.iter().filter(|x| n.shown(&ToastId::Source(x.source))) {
+    for notice in n
+        .notices
+        .iter()
+        .filter(|x| n.shown(&ToastId::Source(x.source)))
+    {
         let (title, explanation) = notice_display(notice.code);
         let e = entity.clone();
         let owned = notice.clone();

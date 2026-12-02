@@ -102,7 +102,8 @@ pub trait Emitter {
 
 impl Emitter for AppHandle {
     fn emit<S: Serialize + Clone>(&self, event: &str, payload: S) -> Result<()> {
-        let value = serde_json::to_value(payload).map_err(|e| super::Error::Other(e.to_string()))?;
+        let value =
+            serde_json::to_value(payload).map_err(|e| super::Error::Other(e.to_string()))?;
         self.bus().emit(event, value);
         Ok(())
     }
@@ -110,12 +111,20 @@ impl Emitter for AppHandle {
 
 /// Tauri's `Listener`.
 pub trait Listener {
-    fn listen<F: Fn(EventPayload) + Send + Sync + 'static>(&self, event: &str, handler: F) -> EventId;
+    fn listen<F: Fn(EventPayload) + Send + Sync + 'static>(
+        &self,
+        event: &str,
+        handler: F,
+    ) -> EventId;
     fn unlisten(&self, id: EventId);
 }
 
 impl Listener for AppHandle {
-    fn listen<F: Fn(EventPayload) + Send + Sync + 'static>(&self, event: &str, handler: F) -> EventId {
+    fn listen<F: Fn(EventPayload) + Send + Sync + 'static>(
+        &self,
+        event: &str,
+        handler: F,
+    ) -> EventId {
         self.bus().listen(event, Arc::new(handler))
     }
 

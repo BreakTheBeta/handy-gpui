@@ -231,7 +231,11 @@ impl Render for AudioPlayer {
         let theme = cx.theme().clone();
         let pct = self.progress_percent();
         let bounds_cell = self.track_bounds.clone();
-        let icon = if self.playing { IconName::Pause } else { IconName::Play };
+        let icon = if self.playing {
+            IconName::Pause
+        } else {
+            IconName::Play
+        };
 
         let track = div()
             .id(SharedString::from(format!("audio-track-{}", self.id)))

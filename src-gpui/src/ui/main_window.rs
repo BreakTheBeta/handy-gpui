@@ -4,13 +4,10 @@
 //! Notices are drawn over every screen.
 
 use gpui::{
-    div, prelude::*, px, size, App, Bounds, Context, Entity, Global,
-    IntoElement, SharedString, Subscription, Window, WindowBounds, WindowHandle, WindowOptions,
+    div, prelude::*, px, size, App, Bounds, Context, Entity, Global, IntoElement, SharedString,
+    Subscription, Window, WindowBounds, WindowHandle, WindowOptions,
 };
-use gpui_component::{
-    button::Button,
-    ActiveTheme as _, Icon, Root,
-};
+use gpui_component::{button::Button, ActiveTheme as _, Icon, Root};
 
 use crate::ui::footer::{Footer, FooterEvent};
 use crate::ui::i18n::t;
@@ -166,7 +163,9 @@ impl MainWindow {
             cx.subscribe(&footer, |this, _, ev: &FooterEvent, cx| match ev {
                 FooterEvent::ShowHistory => this.select(Section::History, cx),
             }),
-            cx.observe(&crate::ui::notices::Notices::global(cx), |_, _, cx| cx.notify()),
+            cx.observe(&crate::ui::notices::Notices::global(cx), |_, _, cx| {
+                cx.notify()
+            }),
             // Debug-section buttons for flows the main window owns.
             cx.subscribe_in(
                 &crate::ui::events::EventHub::global(cx),
@@ -175,13 +174,16 @@ impl MainWindow {
                     use crate::ui::settings::debug::debug_events as d;
                     match &*ev.name {
                         d::PREVIEW_ONBOARDING => {
-                            let step = ev
-                                .payload
-                                .get("step")
-                                .and_then(|s| s.as_str())
-                                .and_then(|id| {
-                                    onboarding::store::STEP_ORDER.iter().copied().find(|s| s.id() == id)
-                                });
+                            let step =
+                                ev.payload
+                                    .get("step")
+                                    .and_then(|s| s.as_str())
+                                    .and_then(|id| {
+                                        onboarding::store::STEP_ORDER
+                                            .iter()
+                                            .copied()
+                                            .find(|s| s.id() == id)
+                                    });
                             onboarding::preview(cx, step);
                         }
                         d::RUN_ONBOARDING => onboarding::run_onboarding(cx),
@@ -217,7 +219,12 @@ impl MainWindow {
     fn sync(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let (route, generation, preview, migration_id) = {
             let f = AppFlow::global(cx).read(cx);
-            (f.route.clone(), f.generation, f.preview, f.migration_model_id.clone())
+            (
+                f.route.clone(),
+                f.generation,
+                f.preview,
+                f.migration_model_id.clone(),
+            )
         };
 
         match preview {
@@ -272,7 +279,8 @@ impl MainWindow {
                     None => Screen::App,
                 },
                 Route::ReplaceModel => {
-                    let view = cx.new(|cx| OnboardingFlow::new(FlowMode::Replace, None, window, cx));
+                    let view =
+                        cx.new(|cx| OnboardingFlow::new(FlowMode::Replace, None, window, cx));
                     cx.subscribe(&view, |_, _, ev: &FlowEvent, cx| match ev {
                         FlowEvent::Done => onboarding::replace_model_done(cx),
                         FlowEvent::Back => onboarding::set_route(cx, Route::Migration),
@@ -286,7 +294,8 @@ impl MainWindow {
 
         // The notice card sits above the footer, which only the app has.
         let footer_shown = matches!(self.screen, Screen::App) && self.preview.is_none();
-        crate::ui::notices::Notices::global(cx).update(cx, |n, cx| n.set_footer_shown(footer_shown, cx));
+        crate::ui::notices::Notices::global(cx)
+            .update(cx, |n, cx| n.set_footer_shown(footer_shown, cx));
         cx.notify();
     }
 
@@ -360,7 +369,10 @@ impl MainWindow {
                     .child(self.sidebar(cx))
                     .child(
                         div()
-                            .id(SharedString::from(format!("section-scroll-{}", self.section.id())))
+                            .id(SharedString::from(format!(
+                                "section-scroll-{}",
+                                self.section.id()
+                            )))
                             .flex_1()
                             .h_full()
                             .overflow_y_scroll()
@@ -419,7 +431,10 @@ impl gpui::Render for MainWindow {
             // Cmd+Shift+D (macOS) / Ctrl+Shift+D toggles debug mode.
             .on_key_down(cx.listener(|_, ev: &gpui::KeyDownEvent, _, cx| {
                 let m = &ev.keystroke.modifiers;
-                if m.shift && (m.control || m.platform) && ev.keystroke.key.eq_ignore_ascii_case("d") {
+                if m.shift
+                    && (m.control || m.platform)
+                    && ev.keystroke.key.eq_ignore_ascii_case("d")
+                {
                     let enabled = !AppState::settings(cx).debug_mode;
                     AppState::apply(cx, move |app| {
                         crate::shortcut::change_debug_mode_setting(app.clone(), enabled)

@@ -3,9 +3,9 @@
 //! This module contains the common logic for handling shortcut events,
 //! used by both the Tauri and handy-keys implementations.
 
+use crate::runtime::AppHandle;
 use log::warn;
 use std::sync::Arc;
-use crate::runtime::AppHandle;
 
 use crate::actions::ACTION_MAP;
 use crate::managers::audio::AudioRecordingManager;

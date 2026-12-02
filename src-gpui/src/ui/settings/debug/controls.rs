@@ -5,15 +5,17 @@
 use std::rc::Rc;
 
 use gpui::{
-    div, prelude::*, px, AnyElement, App, Context, Entity, IntoElement,
-    SharedString, Subscription, Window,
+    div, prelude::*, px, AnyElement, App, Context, Entity, IntoElement, SharedString, Subscription,
+    Window,
 };
 use gpui_component::button::{Button, ButtonVariants as _};
 use gpui_component::notification::Notification;
 use gpui_component::searchable_list::SearchableListItem;
 use gpui_component::select::{Select, SelectEvent, SelectState};
 use gpui_component::slider::{Slider, SliderEvent, SliderState};
-use gpui_component::{ActiveTheme as _, Disableable as _, IconName, IndexPath, Sizable as _, WindowExt as _};
+use gpui_component::{
+    ActiveTheme as _, Disableable as _, IconName, IndexPath, Sizable as _, WindowExt as _,
+};
 
 use crate::runtime::AppHandle;
 use crate::settings::AppSettings;
@@ -69,7 +71,12 @@ pub fn stacked_row(
                 .flex()
                 .flex_col()
                 .gap_0p5()
-                .child(div().text_sm().font_weight(gpui::FontWeight::MEDIUM).child(title.into()))
+                .child(
+                    div()
+                        .text_sm()
+                        .font_weight(gpui::FontWeight::MEDIUM)
+                        .child(title.into()),
+                )
                 .when_some(description, |el, d| {
                     el.child(div().text_xs().text_color(theme.muted_foreground).child(d))
                 }),
@@ -195,12 +202,16 @@ pub fn new_select<V: 'static>(
         .and_then(|s| options.iter().position(|o| o.value.as_ref() == s))
         .map(|ix| IndexPath::default().row(ix));
     let state = cx.new(|cx| SelectState::new(options, ix, window, cx));
-    let sub = cx.subscribe_in(&state, window, move |this, _, ev: &SelectEvent<Vec<Opt>>, window, cx| {
-        let SelectEvent::Confirm(Some(value)) = ev else {
-            return;
-        };
-        on_pick(this, value.clone(), window, cx);
-    });
+    let sub = cx.subscribe_in(
+        &state,
+        window,
+        move |this, _, ev: &SelectEvent<Vec<Opt>>, window, cx| {
+            let SelectEvent::Confirm(Some(value)) = ev else {
+                return;
+            };
+            on_pick(this, value.clone(), window, cx);
+        },
+    );
     (state, sub)
 }
 
@@ -214,7 +225,10 @@ pub fn sync_select(state: &SelectEntity, value: &str, window: &mut Window, cx: &
 }
 
 pub fn select(state: &SelectEntity, id: impl Into<SharedString>) -> Select<Vec<Opt>> {
-    Select::new(state).id(gpui::ElementId::Name(id.into())).small().w(px(200.))
+    Select::new(state)
+        .id(gpui::ElementId::Name(id.into()))
+        .small()
+        .w(px(200.))
 }
 
 // MARK: Slider

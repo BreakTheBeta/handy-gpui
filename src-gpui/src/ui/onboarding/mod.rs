@@ -120,7 +120,11 @@ pub fn startup(cx: &mut App) {
         |app| {
             let settings = crate::settings::get_settings(app);
             if !settings.onboarding_completed {
-                return Decision { completed: false, retired: None, needs_permissions: false };
+                return Decision {
+                    completed: false,
+                    retired: None,
+                    needs_permissions: false,
+                };
             }
             let retired = app
                 .try_state::<Arc<ModelManager>>()

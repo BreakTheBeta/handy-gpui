@@ -593,7 +593,13 @@ fn generate_ui_locales() {
     let mut code = String::from("pub static UI_LOCALES: &[(&str, &str)] = &[\n");
     for name in entries {
         let path = locales_dir.join(&name).join("translation.json");
-        writeln!(code, "    ({:?}, include_str!({:?})),", name, path.display().to_string()).unwrap();
+        writeln!(
+            code,
+            "    ({:?}, include_str!({:?})),",
+            name,
+            path.display().to_string()
+        )
+        .unwrap();
     }
     code.push_str("];\n");
     std::fs::write(std::path::Path::new(&out_dir).join("ui_locales.rs"), code).unwrap();

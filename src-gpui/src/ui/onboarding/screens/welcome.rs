@@ -10,42 +10,24 @@ use super::super::shell::{self, header, language_list, language_name, Shell};
 use super::super::store::ScriptChoice;
 use crate::ui::i18n::{t, t_with};
 
-/// The app's UI languages, as the React `LANGUAGE_METADATA` orders them.
-pub const UI_LANGUAGES: &[(&str, &str)] = &[
-    ("en", "English"),
-    ("zh", "简体中文"),
-    ("zh-TW", "繁體中文"),
-    ("es", "Español"),
-    ("fr", "Français"),
-    ("de", "Deutsch"),
-    ("ja", "日本語"),
-    ("ko", "한국어"),
-    ("vi", "Tiếng Việt"),
-    ("pl", "Polski"),
-    ("it", "Italiano"),
-    ("ru", "Русский"),
-    ("uk", "Українська"),
-    ("pt", "Português"),
-    ("cs", "Čeština"),
-    ("tr", "Türkçe"),
-    ("ar", "العربية"),
-    ("he", "עברית"),
-    ("sv", "Svenska"),
-    ("bg", "Български"),
-    ("nl", "Nederlands"),
-    ("ne", "नेपाली"),
-    ("hi", "हिन्दी"),
-    ("da", "Dansk"),
-    ("ca", "Català"),
-    ("id", "Bahasa Indonesia"),
-    ("th", "ไทย"),
-    ("hu", "Magyar"),
-    ("hy", "Հայերեն"),
-];
+use crate::ui::i18n::APP_LANGUAGES as UI_LANGUAGES;
 
 /// What people might type that isn't the name or code.
 const ALIASES: &[(&str, &[&str])] = &[
-    ("zh", &["chinese", "mandarin", "putonghua", "guoyu", "普通话", "國語", "汉语", "華語", "中文"]),
+    (
+        "zh",
+        &[
+            "chinese",
+            "mandarin",
+            "putonghua",
+            "guoyu",
+            "普通话",
+            "國語",
+            "汉语",
+            "華語",
+            "中文",
+        ],
+    ),
     ("yue", &["cantonese", "广东话", "廣東話", "粤语", "粵語"]),
     ("fa", &["farsi"]),
     ("fil", &["tagalog", "pilipino"]),
@@ -95,10 +77,13 @@ impl OnboardingFlow {
         let current = crate::ui::i18n::locale();
         let native = UI_LANGUAGES
             .iter()
-            .find(|(c, _)| *c == current)
-            .map(|(_, n)| *n)
+            .find(|(c, _, _)| *c == current)
+            .map(|(_, _, n)| *n)
             .unwrap_or("English");
-        let label = shell::strip_tags(&t_with("onboarding.welcome.menusIn", &[("language", native)]));
+        let label = shell::strip_tags(&t_with(
+            "onboarding.welcome.menusIn",
+            &[("language", native)],
+        ));
         let open = self.lang_menu_open;
         let trigger = div()
             .id("app-language")
@@ -110,78 +95,104 @@ impl OnboardingFlow {
             .rounded(px(8.))
             .cursor_pointer()
             .text_sm()
-            .text_color(if open { theme.foreground } else { theme.muted_foreground })
+            .text_color(if open {
+                theme.foreground
+            } else {
+                theme.muted_foreground
+            })
             .when(open, |el| el.bg(theme.secondary))
             .hover(|el| el.bg(theme.secondary))
             .child(Icon::new(IconName::Globe).small())
             .child(label)
-            .child(Icon::new(if open { IconName::ChevronUp } else { IconName::ChevronDown }).xsmall())
+            .child(
+                Icon::new(if open {
+                    IconName::ChevronUp
+                } else {
+                    IconName::ChevronDown
+                })
+                .xsmall(),
+            )
             .on_click(cx.listener(|this, _, _, cx| {
                 this.lang_menu_open = !this.lang_menu_open;
                 cx.notify();
             }));
-        let list = open.then(|| {
-            div()
-                .id("app-language-list")
-                .absolute()
-                .top(px(34.))
-                .right_0()
-                .w(px(208.))
-                .max_h(px(372.))
-                .overflow_y_scroll()
-                .p(px(5.))
-                .rounded(px(10.))
-                .border_1()
-                .border_color(theme.border)
-                .bg(theme.background)
-                .shadow_lg()
-                .occlude()
-                .on_mouse_down_out(cx.listener(|this, _, _, cx| {
-                    this.lang_menu_open = false;
-                    cx.notify();
-                }))
-                .children(UI_LANGUAGES.iter().map(|(code, name)| {
-                    let selected = *code == current;
-                    let code = code.to_string();
-                    div()
-                        .id(SharedString::from(format!("ui-lang-{code}")))
-                        .flex()
-                        .items_center()
-                        .gap_2()
-                        .h(px(34.))
-                        .px_2()
-                        .rounded(px(8.))
-                        .cursor_pointer()
-                        .text_sm()
-                        .hover(|el| el.bg(theme.secondary))
-                        .child(
-                            div().w(px(18.)).children(
-                                selected.then(|| Icon::new(IconName::Check).small().text_color(theme.primary)),
-                            ),
-                        )
-                        .child(
-                            div()
-                                .when(selected, |el| el.font_weight(gpui::FontWeight::SEMIBOLD))
-                                .child(*name),
-                        )
-                        .on_click(cx.listener(move |this, _, _, cx| {
-                            if code != crate::ui::i18n::locale() {
-                                this.change_ui_language(&code, cx);
-                            } else {
-                                this.lang_menu_open = false;
-                                cx.notify();
-                            }
-                        }))
-                }))
-        });
-        div().relative().child(trigger).children(list).into_any_element()
+        let list =
+            open.then(|| {
+                div()
+                    .id("app-language-list")
+                    .absolute()
+                    .top(px(34.))
+                    .right_0()
+                    .w(px(208.))
+                    .max_h(px(372.))
+                    .overflow_y_scroll()
+                    .p(px(5.))
+                    .rounded(px(10.))
+                    .border_1()
+                    .border_color(theme.border)
+                    .bg(theme.background)
+                    .shadow_lg()
+                    .occlude()
+                    .on_mouse_down_out(cx.listener(|this, _, _, cx| {
+                        this.lang_menu_open = false;
+                        cx.notify();
+                    }))
+                    .children(UI_LANGUAGES.iter().map(|(code, _, name)| {
+                        let selected = *code == current;
+                        let code = code.to_string();
+                        div()
+                            .id(SharedString::from(format!("ui-lang-{code}")))
+                            .flex()
+                            .items_center()
+                            .gap_2()
+                            .h(px(34.))
+                            .px_2()
+                            .rounded(px(8.))
+                            .cursor_pointer()
+                            .text_sm()
+                            .hover(|el| el.bg(theme.secondary))
+                            .child(div().w(px(18.)).children(selected.then(|| {
+                                Icon::new(IconName::Check).small().text_color(theme.primary)
+                            })))
+                            .child(
+                                div()
+                                    .when(selected, |el| el.font_weight(gpui::FontWeight::SEMIBOLD))
+                                    .child(*name),
+                            )
+                            .on_click(cx.listener(move |this, _, _, cx| {
+                                if code != crate::ui::i18n::locale() {
+                                    this.change_ui_language(&code, cx);
+                                } else {
+                                    this.lang_menu_open = false;
+                                    cx.notify();
+                                }
+                            }))
+                    }))
+            });
+        div()
+            .relative()
+            .child(trigger)
+            .children(list)
+            .into_any_element()
     }
 
-    pub(in super::super) fn render_welcome(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
+    pub(in super::super) fn render_welcome(
+        &mut self,
+        _window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> AnyElement {
         let theme = cx.theme().clone();
         let languages = self.p.languages.clone();
-        let chinese: Vec<String> = languages.iter().filter(|l| is_chinese(l)).cloned().collect();
-        let weak: Vec<String> = languages.iter().filter(|l| is_weak_language(l)).cloned().collect();
+        let chinese: Vec<String> = languages
+            .iter()
+            .filter(|l| is_chinese(l))
+            .cloned()
+            .collect();
+        let weak: Vec<String> = languages
+            .iter()
+            .filter(|l| is_weak_language(l))
+            .cloned()
+            .collect();
         let hint = if languages.is_empty() {
             t("onboarding.welcome.hint.pickOne")
         } else if !weak.is_empty() {
@@ -190,7 +201,13 @@ impl OnboardingFlow {
             } else {
                 "onboarding.welcome.hint.weak_other"
             };
-            t_with(key, &[("languages", &language_list(&weak)), ("count", &weak.len().to_string())])
+            t_with(
+                key,
+                &[
+                    ("languages", &language_list(&weak)),
+                    ("count", &weak.len().to_string()),
+                ],
+            )
         } else {
             String::new()
         };
@@ -211,7 +228,9 @@ impl OnboardingFlow {
                 .cursor_pointer()
                 .child(language_name(code))
                 .child(Icon::new(IconName::Close).xsmall())
-                .on_click(cx.listener(move |this, _, window, cx| this.toggle_language(&c, window, cx)))
+                .on_click(
+                    cx.listener(move |this, _, window, cx| this.toggle_language(&c, window, cx)),
+                )
         });
         let search = div()
             .flex()
@@ -254,7 +273,9 @@ impl OnboardingFlow {
                         .text_sm()
                         .hover(|el| el.bg(theme.secondary))
                         .child(language_name(&code))
-                        .on_click(cx.listener(move |this, _, window, cx| this.toggle_language(&c, window, cx)))
+                        .on_click(cx.listener(move |this, _, window, cx| {
+                            this.toggle_language(&c, window, cx)
+                        }))
                 }))
                 .into_any_element()
         };
@@ -274,16 +295,20 @@ impl OnboardingFlow {
                             &[("languages", &language_list(&chinese))],
                         )),
                 )
-                .child(div().flex().flex_wrap().gap_2().children(ScriptChoice::ALL.into_iter().map(|s| {
-                    Radio::new(SharedString::from(format!("script-{}", s.id())))
-                        .checked(current == s)
-                        .label(format!(
-                            "{} {}",
-                            s.native(),
-                            t(&format!("onboarding.welcome.chinese.{}", s.id()))
-                        ))
-                        .on_click(cx.listener(move |this, _, _, cx| this.set(|p| p.script = s, cx)))
-                })))
+                .child(div().flex().flex_wrap().gap_2().children(
+                    ScriptChoice::ALL.into_iter().map(|s| {
+                        Radio::new(SharedString::from(format!("script-{}", s.id())))
+                            .checked(current == s)
+                            .label(format!(
+                                "{} {}",
+                                s.native(),
+                                t(&format!("onboarding.welcome.chinese.{}", s.id()))
+                            ))
+                            .on_click(
+                                cx.listener(move |this, _, _, cx| this.set(|p| p.script = s, cx)),
+                            )
+                    }),
+                ))
         });
 
         let body = div()
@@ -304,7 +329,11 @@ impl OnboardingFlow {
             )
             .child(header(
                 t("onboarding.welcome.title"),
-                Some(div().child(t("onboarding.welcome.subtitle")).into_any_element()),
+                Some(
+                    div()
+                        .child(t("onboarding.welcome.subtitle"))
+                        .into_any_element(),
+                ),
                 cx,
             ))
             .child(

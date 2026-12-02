@@ -96,8 +96,7 @@ fn with_tray(f: impl FnOnce(&TrayIcon) -> Result<(), String>) -> Result<(), Stri
 }
 
 fn to_icon(image: &Image<'_>) -> Result<Icon, String> {
-    Icon::from_rgba(image.rgba().to_vec(), image.width(), image.height())
-        .map_err(|e| e.to_string())
+    Icon::from_rgba(image.rgba().to_vec(), image.width(), image.height()).map_err(|e| e.to_string())
 }
 
 /// Anything `muda` menus can hold items in.
@@ -126,7 +125,12 @@ fn append(parent: &impl Container, entry: &MenuEntry) -> Result<(), String> {
             accel,
         } => {
             let accelerator = accel.and_then(|a| a.as_str().parse::<Accelerator>().ok());
-            parent.add(&MenuItem::with_id(id.as_str(), label, *enabled, accelerator))
+            parent.add(&MenuItem::with_id(
+                id.as_str(),
+                label,
+                *enabled,
+                accelerator,
+            ))
         }
         MenuEntry::Check {
             id,

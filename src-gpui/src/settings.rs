@@ -1,3 +1,5 @@
+use crate::runtime::store::StoreExt;
+use crate::runtime::AppHandle;
 use crate::utils;
 use log::{debug, warn};
 use serde::de::{self, Visitor};
@@ -5,8 +7,6 @@ use serde::{Deserialize, Deserializer, Serialize};
 use specta::Type;
 use std::collections::HashMap;
 use std::fmt;
-use crate::runtime::AppHandle;
-use crate::runtime::store::StoreExt;
 
 pub const APPLE_INTELLIGENCE_PROVIDER_ID: &str = "apple_intelligence";
 pub const APPLE_INTELLIGENCE_DEFAULT_MODEL_ID: &str = "Apple Intelligence";
@@ -1437,9 +1437,9 @@ fn linux_self_update_possible(kind: Option<BundleKind>, has_tool: impl Fn(&str) 
 
 #[cfg(target_os = "linux")]
 fn self_update_possible() -> bool {
-    use std::os::unix::fs::PermissionsExt;
     use crate::runtime::utils::config::BundleType;
     use crate::runtime::utils::platform::bundle_type;
+    use std::os::unix::fs::PermissionsExt;
 
     let kind = bundle_type().map(|b| match b {
         BundleType::AppImage => BundleKind::AppImage,

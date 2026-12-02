@@ -7,12 +7,12 @@
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
-use gpui::{div, prelude::*, px, AnyElement, Context, Entity, EventEmitter, IntoElement, SharedString, Window};
+use gpui::{
+    div, prelude::*, px, AnyElement, Context, Entity, EventEmitter, IntoElement, SharedString,
+    Window,
+};
 use gpui_component::{
-    button::Button,
-    checkbox::Checkbox,
-    progress::ProgressCircle,
-    spinner::Spinner,
+    button::Button, checkbox::Checkbox, progress::ProgressCircle, spinner::Spinner,
     ActiveTheme as _, Icon, IconName, Sizable as _,
 };
 
@@ -75,7 +75,10 @@ impl ModelMigration {
         let lead = in_use.clone();
         crate::ui::spawn_backend(
             cx,
-            |app| app.try_state::<Arc<ModelManager>>().map(|mm| mm.get_retired_models()),
+            |app| {
+                app.try_state::<Arc<ModelManager>>()
+                    .map(|mm| mm.get_retired_models())
+            },
             move |retired, cx| {
                 this.update(cx, |m, cx| match retired {
                     Some(mut retired) => {
@@ -120,7 +123,10 @@ impl ModelMigration {
     }
 
     fn chosen(&self, cx: &gpui::App) -> Vec<(RetiredModel, ModelInfo)> {
-        self.rows(cx).into_iter().filter(|(r, _)| self.picked.contains(&r.id)).collect()
+        self.rows(cx)
+            .into_iter()
+            .filter(|(r, _)| self.picked.contains(&r.id))
+            .collect()
     }
 
     /// The replacement that becomes the selected model.
@@ -269,7 +275,10 @@ impl ModelMigration {
             }
         }
         let chosen = self.chosen(cx);
-        if !chosen.iter().all(|(r, _)| self.outcomes.contains_key(&r.id)) {
+        if !chosen
+            .iter()
+            .all(|(r, _)| self.outcomes.contains_key(&r.id))
+        {
             return;
         }
         self.wrapping_up = true;
@@ -304,7 +313,8 @@ impl Render for ModelMigration {
         }
         let rows = self.rows(cx);
         let chosen = self.chosen(cx);
-        let to_download: Vec<&(RetiredModel, ModelInfo)> = chosen.iter().filter(|(_, i)| !i.is_downloaded).collect();
+        let to_download: Vec<&(RetiredModel, ModelInfo)> =
+            chosen.iter().filter(|(_, i)| !i.is_downloaded).collect();
         let download_mb: f64 = to_download.iter().map(|(_, i)| i.size_mb as f64).sum();
         let states: Vec<RowState> = rows.iter().map(|(r, i)| self.row_state(r, i, cx)).collect();
         let downloading = rows
@@ -312,13 +322,18 @@ impl Render for ModelMigration {
             .zip(&states)
             .any(|((r, _), s)| self.picked.contains(&r.id) && matches!(s, RowState::Percent(_)));
         let target = self.target_id(cx);
-        let target_failed = target.as_ref().is_some_and(|t| self.outcomes.get(t) == Some(&Outcome::Failed));
-        let target_row = target.as_ref().and_then(|t| chosen.iter().find(|(r, _)| &r.id == t)).cloned();
+        let target_failed = target
+            .as_ref()
+            .is_some_and(|t| self.outcomes.get(t) == Some(&Outcome::Failed));
+        let target_row = target
+            .as_ref()
+            .and_then(|t| chosen.iter().find(|(r, _)| &r.id == t))
+            .cloned();
         let loading_target = self.phase == Phase::Migrating
             && !downloading
-            && target_row
-                .as_ref()
-                .is_some_and(|(r, i)| !self.outcomes.contains_key(&r.id) && self.replacement_ready(i, cx));
+            && target_row.as_ref().is_some_and(|(r, i)| {
+                !self.outcomes.contains_key(&r.id) && self.replacement_ready(i, cx)
+            });
 
         // Combined time left, once every active download has a measured rate.
         let mut rate = 0.0;
@@ -342,7 +357,9 @@ impl Render for ModelMigration {
                 };
             }
         }
-        let time_left = models::time_left((measured && rate > 0.0 && remaining > 0.0).then(|| remaining / rate));
+        let time_left = models::time_left(
+            (measured && rate > 0.0 && remaining > 0.0).then(|| remaining / rate),
+        );
 
         let show_checks = rows.len() > 1;
         let no_way_forward = chosen.is_empty();
@@ -350,18 +367,31 @@ impl Render for ModelMigration {
         let working = migrating && (downloading || !target_failed);
 
         let choose_another = |label_id: &'static str, cx: &mut Context<Self>| {
-            shell::primary(label_id, t("onboarding.migration.chooseAnother"), false, cx.listener(|_, _, _, cx| cx.emit(MigrationEvent::ChooseAnother)))
+            shell::primary(
+                label_id,
+                t("onboarding.migration.chooseAnother"),
+                false,
+                cx.listener(|_, _, _, cx| cx.emit(MigrationEvent::ChooseAnother)),
+            )
         };
         let primary = if self.phase == Phase::Choose {
             Some(if no_way_forward {
                 choose_another("migration-choose", cx)
             } else {
                 let label = if !to_download.is_empty() {
-                    t_with("onboarding.migration.download", &[("size", &models::format_size_mb(download_mb))])
+                    t_with(
+                        "onboarding.migration.download",
+                        &[("size", &models::format_size_mb(download_mb))],
+                    )
                 } else {
                     t("onboarding.migration.continue")
                 };
-                shell::primary("migration-start", label, false, cx.listener(|this, _, _, cx| this.start(cx)))
+                shell::primary(
+                    "migration-start",
+                    label,
+                    false,
+                    cx.listener(|this, _, _, cx| this.start(cx)),
+                )
             })
         } else if target_failed && !downloading {
             Some(choose_another("migration-choose", cx))
@@ -374,10 +404,15 @@ impl Render for ModelMigration {
                 .items_center()
                 .gap_2()
                 .child(Spinner::new().small())
-                .when_some(loading_target.then_some(target_row.clone()).flatten(), |el, (_, i)| {
-                    el.child(t_with("modelSelector.loading", &[("modelName", &i.name)]))
+                .when_some(
+                    loading_target.then_some(target_row.clone()).flatten(),
+                    |el, (_, i)| {
+                        el.child(t_with("modelSelector.loading", &[("modelName", &i.name)]))
+                    },
+                )
+                .when_some(time_left, |el, tl| {
+                    el.child(t_with("onboarding.download.timeLeft", &[("time", &tl)]))
                 })
-                .when_some(time_left, |el, tl| el.child(t_with("onboarding.download.timeLeft", &[("time", &tl)])))
                 .into_any_element()
         });
         let left = (self.phase == Phase::Choose && !no_way_forward).then(|| {
@@ -389,96 +424,142 @@ impl Render for ModelMigration {
             )
         });
 
-        let list = div()
-            .w_full()
-            .flex()
-            .flex_col()
-            .rounded(px(12.))
-            .border_1()
-            .border_color(theme.border)
-            .children(rows.iter().zip(states).enumerate().map(|(i, ((retired, info), state))| {
-                let chosen_row = self.picked.contains(&retired.id);
-                let toggleable = show_checks && self.phase == Phase::Choose;
-                let rid = retired.id.clone();
-                let status: AnyElement = if state == RowState::Failed {
-                    let (r, inf) = (retired.clone(), info.clone());
-                    div()
-                        .flex()
-                        .items_center()
-                        .gap_2()
-                        .child(div().text_xs().text_color(theme.danger).child(t("onboarding.migration.failed")))
-                        .child(
-                            Button::new(SharedString::from(format!("retry-{}", retired.id)))
-                                .outline()
+        let list =
+            div()
+                .w_full()
+                .flex()
+                .flex_col()
+                .rounded(px(12.))
+                .border_1()
+                .border_color(theme.border)
+                .children(rows.iter().zip(states).enumerate().map(
+                    |(i, ((retired, info), state))| {
+                        let chosen_row = self.picked.contains(&retired.id);
+                        let toggleable = show_checks && self.phase == Phase::Choose;
+                        let rid = retired.id.clone();
+                        let status: AnyElement = if state == RowState::Failed {
+                            let (r, inf) = (retired.clone(), info.clone());
+                            div()
+                                .flex()
+                                .items_center()
+                                .gap_2()
+                                .child(
+                                    div()
+                                        .text_xs()
+                                        .text_color(theme.danger)
+                                        .child(t("onboarding.migration.failed")),
+                                )
+                                .child(
+                                    Button::new(SharedString::from(format!(
+                                        "retry-{}",
+                                        retired.id
+                                    )))
+                                    .outline()
+                                    .small()
+                                    .label(t("onboarding.migration.retry"))
+                                    .on_click(cx.listener(move |this, _, _, cx| {
+                                        this.retry(r.clone(), inf.clone(), cx)
+                                    })),
+                                )
+                                .into_any_element()
+                        } else if state == RowState::Ready || (chosen_row && info.is_downloaded) {
+                            Icon::new(IconName::CircleCheck)
                                 .small()
-                                .label(t("onboarding.migration.retry"))
-                                .on_click(cx.listener(move |this, _, _, cx| this.retry(r.clone(), inf.clone(), cx))),
-                        )
-                        .into_any_element()
-                } else if state == RowState::Ready || (chosen_row && info.is_downloaded) {
-                    Icon::new(IconName::CircleCheck).small().text_color(theme.success).into_any_element()
-                } else if let RowState::Percent(p) = state {
-                    div()
-                        .flex()
-                        .items_center()
-                        .gap_2()
-                        .child(div().text_xs().text_color(theme.muted_foreground).child(format!("{}%", p.floor() as u32)))
-                        .child(ProgressCircle::new(SharedString::from(format!("ring-{}", retired.id))).value(p as f32).small())
-                        .into_any_element()
-                } else {
-                    div()
-                        .text_xs()
-                        .text_color(theme.muted_foreground)
-                        .child(models::format_size_mb(info.size_mb as f64))
-                        .into_any_element()
-                };
-                div()
-                    .id(SharedString::from(format!("migrate-{}", retired.id)))
-                    .flex()
-                    .items_center()
-                    .gap_3()
-                    .px_4()
-                    .py_3()
-                    .when(i > 0, |el| el.border_t_1().border_color(theme.border))
-                    .when(toggleable, |el| {
-                        el.cursor_pointer().on_click(cx.listener(move |this, _, _, cx| {
-                            if !this.picked.remove(&rid) {
-                                this.picked.insert(rid.clone());
-                            }
-                            cx.notify();
-                        }))
-                    })
-                    .when(show_checks, |el| {
-                        el.child(Checkbox::new(SharedString::from(format!("check-{}", retired.id))).checked(chosen_row))
-                    })
-                    .child(
+                                .text_color(theme.success)
+                                .into_any_element()
+                        } else if let RowState::Percent(p) = state {
+                            div()
+                                .flex()
+                                .items_center()
+                                .gap_2()
+                                .child(
+                                    div()
+                                        .text_xs()
+                                        .text_color(theme.muted_foreground)
+                                        .child(format!("{}%", p.floor() as u32)),
+                                )
+                                .child(
+                                    ProgressCircle::new(SharedString::from(format!(
+                                        "ring-{}",
+                                        retired.id
+                                    )))
+                                    .value(p as f32)
+                                    .small(),
+                                )
+                                .into_any_element()
+                        } else {
+                            div()
+                                .text_xs()
+                                .text_color(theme.muted_foreground)
+                                .child(models::format_size_mb(info.size_mb as f64))
+                                .into_any_element()
+                        };
                         div()
-                            .flex_1()
-                            .min_w_0()
-                            .child(div().font_weight(gpui::FontWeight::SEMIBOLD).child(info.name.clone()))
+                            .id(SharedString::from(format!("migrate-{}", retired.id)))
+                            .flex()
+                            .items_center()
+                            .gap_3()
+                            .px_4()
+                            .py_3()
+                            .when(i > 0, |el| el.border_t_1().border_color(theme.border))
+                            .when(toggleable, |el| {
+                                el.cursor_pointer()
+                                    .on_click(cx.listener(move |this, _, _, cx| {
+                                        if !this.picked.remove(&rid) {
+                                            this.picked.insert(rid.clone());
+                                        }
+                                        cx.notify();
+                                    }))
+                            })
+                            .when(show_checks, |el| {
+                                el.child(
+                                    Checkbox::new(SharedString::from(format!(
+                                        "check-{}",
+                                        retired.id
+                                    )))
+                                    .checked(chosen_row),
+                                )
+                            })
                             .child(
                                 div()
-                                    .flex()
-                                    .items_center()
-                                    .gap_2()
-                                    .text_xs()
-                                    .text_color(theme.muted_foreground)
-                                    .child(t_with("onboarding.migration.replaces", &[("name", &retired.name)]))
+                                    .flex_1()
+                                    .min_w_0()
                                     .child(
                                         div()
-                                            .px_1p5()
-                                            .rounded(px(4.))
-                                            .bg(theme.secondary)
-                                            .child(t("onboarding.migration.oldFormat")),
+                                            .font_weight(gpui::FontWeight::SEMIBOLD)
+                                            .child(info.name.clone()),
+                                    )
+                                    .child(
+                                        div()
+                                            .flex()
+                                            .items_center()
+                                            .gap_2()
+                                            .text_xs()
+                                            .text_color(theme.muted_foreground)
+                                            .child(t_with(
+                                                "onboarding.migration.replaces",
+                                                &[("name", &retired.name)],
+                                            ))
+                                            .child(
+                                                div()
+                                                    .px_1p5()
+                                                    .rounded(px(4.))
+                                                    .bg(theme.secondary)
+                                                    .child(t("onboarding.migration.oldFormat")),
+                                            ),
                                     ),
-                            ),
-                    )
-                    .child(status)
-            }));
+                            )
+                            .child(status)
+                    },
+                ));
 
         let head = header(
             t("onboarding.migration.title"),
-            Some(div().child(t("onboarding.migration.description")).into_any_element()),
+            Some(
+                div()
+                    .child(t("onboarding.migration.description"))
+                    .into_any_element(),
+            ),
             cx,
         );
         let body = div()
@@ -490,6 +571,12 @@ impl Render for ModelMigration {
             .child(head)
             .child(div().h(px(24.)).flex_none())
             .child(list);
-        Shell { left, hint, primary, ..Default::default() }.render(body, cx)
+        Shell {
+            left,
+            hint,
+            primary,
+            ..Default::default()
+        }
+        .render(body, cx)
     }
 }

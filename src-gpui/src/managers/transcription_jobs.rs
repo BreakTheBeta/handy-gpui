@@ -1,6 +1,8 @@
 //! Background transcriptions (a file, or an entry transcribed again), one at
 //! a time in chunks that yield to dictation. Progress is kept in memory.
 
+use crate::runtime::AppHandle;
+use crate::runtime::Event;
 use anyhow::{anyhow, Result};
 use log::{error, info, warn};
 use serde::{Deserialize, Serialize};
@@ -13,8 +15,6 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Condvar, Mutex, MutexGuard};
 use std::thread;
 use std::time::Duration;
-use crate::runtime::AppHandle;
-use crate::runtime::Event;
 
 use crate::actions::process_transcription_output;
 use crate::audio_toolkit::{decode_audio_file, read_wav_samples, save_wav_file};

@@ -37,11 +37,16 @@ pub fn resolve(tag: &str) -> &'static str {
         return n;
     }
     let lower = tag.to_lowercase();
-    if lower.starts_with("zh") && (lower.contains("tw") || lower.contains("hant") || lower.contains("hk")) {
+    if lower.starts_with("zh")
+        && (lower.contains("tw") || lower.contains("hant") || lower.contains("hk"))
+    {
         return "zh-TW";
     }
     let base = lower.split('-').next().unwrap_or("en");
-    names.into_iter().find(|n| n.eq_ignore_ascii_case(base)).unwrap_or("en")
+    names
+        .into_iter()
+        .find(|n| n.eq_ignore_ascii_case(base))
+        .unwrap_or("en")
 }
 
 pub fn set_locale(tag: &str) {
@@ -82,3 +87,37 @@ pub fn t_with(key: &str, vars: &[(&str, &str)]) -> String {
 pub fn is_rtl() -> bool {
     matches!(locale().as_str(), "ar" | "he")
 }
+
+/// App UI languages: `(code, English name, native name)`, in menu order.
+/// Add a row here when adding `locales/<code>/translation.json`.
+pub const APP_LANGUAGES: &[(&str, &str, &str)] = &[
+    ("en", "English", "English"),
+    ("zh", "Simplified Chinese", "简体中文"),
+    ("zh-TW", "Traditional Chinese", "繁體中文"),
+    ("es", "Spanish", "Español"),
+    ("fr", "French", "Français"),
+    ("de", "German", "Deutsch"),
+    ("ja", "Japanese", "日本語"),
+    ("ko", "Korean", "한국어"),
+    ("vi", "Vietnamese", "Tiếng Việt"),
+    ("pl", "Polish", "Polski"),
+    ("it", "Italian", "Italiano"),
+    ("ru", "Russian", "Русский"),
+    ("uk", "Ukrainian", "Українська"),
+    ("pt", "Portuguese", "Português"),
+    ("cs", "Czech", "Čeština"),
+    ("tr", "Turkish", "Türkçe"),
+    ("ar", "Arabic", "العربية"),
+    ("he", "Hebrew", "עברית"),
+    ("sv", "Swedish", "Svenska"),
+    ("bg", "Bulgarian", "Български"),
+    ("nl", "Dutch", "Nederlands"),
+    ("ne", "Nepali", "नेपाली"),
+    ("hi", "Hindi", "हिन्दी"),
+    ("da", "Danish", "Dansk"),
+    ("ca", "Catalan", "Català"),
+    ("id", "Indonesian", "Bahasa Indonesia"),
+    ("th", "Thai", "ไทย"),
+    ("hu", "Hungarian", "Magyar"),
+    ("hy", "Armenian", "Հայերեն"),
+];

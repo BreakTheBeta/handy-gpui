@@ -32,19 +32,27 @@ fn identifier() -> &'static str {
 
 impl PathResolver {
     pub fn app_data_dir(&self) -> Result<PathBuf> {
-        Ok(dirs::data_dir().ok_or(Error::UnknownPath)?.join(identifier()))
+        Ok(dirs::data_dir()
+            .ok_or(Error::UnknownPath)?
+            .join(identifier()))
     }
 
     pub fn app_config_dir(&self) -> Result<PathBuf> {
-        Ok(dirs::config_dir().ok_or(Error::UnknownPath)?.join(identifier()))
+        Ok(dirs::config_dir()
+            .ok_or(Error::UnknownPath)?
+            .join(identifier()))
     }
 
     pub fn app_local_data_dir(&self) -> Result<PathBuf> {
-        Ok(dirs::data_local_dir().ok_or(Error::UnknownPath)?.join(identifier()))
+        Ok(dirs::data_local_dir()
+            .ok_or(Error::UnknownPath)?
+            .join(identifier()))
     }
 
     pub fn app_cache_dir(&self) -> Result<PathBuf> {
-        Ok(dirs::cache_dir().ok_or(Error::UnknownPath)?.join(identifier()))
+        Ok(dirs::cache_dir()
+            .ok_or(Error::UnknownPath)?
+            .join(identifier()))
     }
 
     pub fn app_log_dir(&self) -> Result<PathBuf> {
@@ -64,8 +72,8 @@ impl PathResolver {
     /// The directory that contains `resources/`.
     ///
     /// Order: `HANDY_RESOURCE_DIR`; a macOS bundle's `Contents/Resources`;
-    /// Linux packages' `/usr/lib/handy-gpui`; the source tree (`src-tauri/`,
-    /// which owns the shared resources) for `cargo run`.
+    /// Linux packages' `/usr/lib/handy-gpui`; the crate dir (`src-gpui/`) for
+    /// `cargo run`.
     pub fn resource_dir(&self) -> Result<PathBuf> {
         if let Some(dir) = std::env::var_os("HANDY_RESOURCE_DIR") {
             return Ok(PathBuf::from(dir));
@@ -84,7 +92,7 @@ impl PathResolver {
                 }
             }
         }
-        let dev = Path::new(env!("CARGO_MANIFEST_DIR")).join("../src-tauri");
+        let dev = Path::new(env!("CARGO_MANIFEST_DIR")).to_path_buf();
         if dev.join("resources").is_dir() {
             return Ok(dev);
         }

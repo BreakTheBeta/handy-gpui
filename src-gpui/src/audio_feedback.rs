@@ -1,4 +1,5 @@
 use crate::audio_toolkit::audio::output_device_name;
+use crate::runtime::AppHandle;
 use crate::settings::SoundTheme;
 use crate::settings::{self, AppSettings};
 use log::{debug, error, warn};
@@ -8,7 +9,6 @@ use std::fs::File;
 use std::io::BufReader;
 use std::path::{Path, PathBuf};
 use std::thread;
-use crate::runtime::AppHandle;
 
 pub enum SoundType {
     Start,

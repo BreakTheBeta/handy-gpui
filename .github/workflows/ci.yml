@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+env:
+  CMAKE_POLICY_VERSION_MINIMUM: "3.5"
+  CARGO_TERM_COLOR: always
+
+jobs:
+  macos:
+    runs-on: macos-latest
+    defaults:
+      run:
+        working-directory: src-gpui
+    steps:
+      - uses: actions/checkout@v4
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-gpui
+      - run: rustup show
+      - run: cargo fmt --check
+      - run: cargo clippy --all-targets
+      - run: cargo test --lib
+
+  linux:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: src-gpui
+    steps:
+      - uses: actions/checkout@v4
+      - name: System packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake pkg-config libasound2-dev \
+            libxkbcommon-dev libxkbcommon-x11-dev libwayland-dev \
+            libx11-dev libx11-xcb-dev libxcb1-dev libxi-dev libxtst-dev \
+            libvulkan-dev glslc libfontconfig-dev libfreetype-dev \
+            libdbus-1-dev libssl-dev
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-gpui
+      - run: rustup show
+      - run: cargo clippy --all-targets
+      - run: cargo test --lib

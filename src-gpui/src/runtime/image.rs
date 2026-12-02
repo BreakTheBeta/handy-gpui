@@ -11,11 +11,19 @@ pub struct Image<'a> {
 
 impl<'a> Image<'a> {
     pub fn new(rgba: &'a [u8], width: u32, height: u32) -> Self {
-        Self { rgba: Cow::Borrowed(rgba), width, height }
+        Self {
+            rgba: Cow::Borrowed(rgba),
+            width,
+            height,
+        }
     }
 
     pub fn new_owned(rgba: Vec<u8>, width: u32, height: u32) -> Image<'static> {
-        Image { rgba: Cow::Owned(rgba), width, height }
+        Image {
+            rgba: Cow::Owned(rgba),
+            width,
+            height,
+        }
     }
 
     pub fn rgba(&self) -> &[u8] {

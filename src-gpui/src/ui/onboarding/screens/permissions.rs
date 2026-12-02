@@ -5,8 +5,7 @@
 use std::rc::Rc;
 
 use gpui::{
-    div, prelude::*, px, AnyElement, App, Context, Entity, EventEmitter,
-    IntoElement, Window,
+    div, prelude::*, px, AnyElement, App, Context, Entity, EventEmitter, IntoElement, Window,
 };
 use gpui_component::{
     button::{Button, ButtonVariants as _},
@@ -67,7 +66,11 @@ pub fn render_permissions_screen(
                instruction: Option<String>,
                on_request: Rc<dyn Fn(&mut App)>| {
         let waiting = status == PermissionStatus::Waiting;
-        let text = if waiting { instruction.clone().unwrap_or(why.clone()) } else { why.clone() };
+        let text = if waiting {
+            instruction.clone().unwrap_or(why.clone())
+        } else {
+            why.clone()
+        };
         let state: AnyElement = match status {
             PermissionStatus::Granted => div()
                 .flex()
@@ -182,7 +185,12 @@ pub fn render_permissions_screen(
                 .text_sm()
                 .text_color(theme.muted_foreground)
                 .child(before.trim().to_string())
-                .child(shell::link("relaunch", label.to_string(), theme.foreground, move |_, _, cx| relaunch(cx)))
+                .child(shell::link(
+                    "relaunch",
+                    label.to_string(),
+                    theme.foreground,
+                    move |_, _, cx| relaunch(cx),
+                ))
                 .child(after.trim().to_string())
         });
 
@@ -230,9 +238,7 @@ pub fn render_permissions_screen(
                 .px(px(22.))
                 .py_1()
                 .child(mic_row)
-                .children(acc_row.map(|r| {
-                    div().border_t_1().border_color(theme.border).child(r)
-                })),
+                .children(acc_row.map(|r| div().border_t_1().border_color(theme.border).child(r))),
         )
         .children(relaunch_line);
 
@@ -269,7 +275,9 @@ impl OnboardingFlow {
         let preview = self.preview;
         let args = PermissionsArgs {
             progress: self.progress(cx),
-            on_back: Some(shell::handler(move |_, _, cx| back.update(cx, |f, cx| f.back(cx)))),
+            on_back: Some(shell::handler(move |_, _, cx| {
+                back.update(cx, |f, cx| f.back(cx))
+            })),
             on_continue: Rc::new(move |_, cx| {
                 this.update(cx, |f, cx| {
                     if f.p.welcome_back {
@@ -312,7 +320,10 @@ impl ReturningPermissions {
     pub fn new(cx: &mut Context<Self>) -> Self {
         let perms = Permissions::create(false, cx);
         cx.observe(&perms, |_, _, cx| cx.notify()).detach();
-        Self { perms, mic_in_settings: Rc::default() }
+        Self {
+            perms,
+            mic_in_settings: Rc::default(),
+        }
     }
 }
 
@@ -325,7 +336,9 @@ impl Render for ReturningPermissions {
         let args = PermissionsArgs {
             progress: None,
             on_back: None,
-            on_continue: Rc::new(move |_, cx| this.update(cx, |_, cx| cx.emit(ReturningPermissionsDone))),
+            on_continue: Rc::new(move |_, cx| {
+                this.update(cx, |_, cx| cx.emit(ReturningPermissionsDone))
+            }),
             welcome_back: false,
             on_relaunch: Some(Rc::new(|_| crate::runtime::AppHandle::global().restart())),
         };

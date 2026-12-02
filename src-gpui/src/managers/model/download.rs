@@ -4,6 +4,7 @@
 //! source-specific orchestration and finalization remain in the parent module.
 
 use super::{DownloadProgress, ModelManager, ProgressTarget};
+use crate::runtime::Emitter;
 use anyhow::Result;
 use futures_util::StreamExt;
 use hf_hub::api::tokio::CancellationToken;
@@ -15,7 +16,6 @@ use std::fs::File;
 use std::io::{Read, Write};
 use std::path::Path;
 use std::time::{Duration, Instant};
-use crate::runtime::Emitter;
 
 /// Bound on connection setup for direct HTTP downloads (mirror + URL models).
 const HTTP_CONNECT_TIMEOUT: Duration = Duration::from_secs(15);

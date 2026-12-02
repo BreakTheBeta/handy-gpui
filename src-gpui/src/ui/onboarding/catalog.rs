@@ -156,10 +156,16 @@ pub fn grade_for_error(error: f64) -> Grade {
         (GradeLetter::C, "C", 20.0),
     ];
     if error >= 30.0 {
-        return Grade { letter: GradeLetter::F, label: "F".into() };
+        return Grade {
+            letter: GradeLetter::F,
+            label: "F".into(),
+        };
     }
     if error >= 20.0 {
-        return Grade { letter: GradeLetter::D, label: "D".into() };
+        return Grade {
+            letter: GradeLetter::D,
+            label: "D".into(),
+        };
     }
     let step = 2f64.cbrt();
     let (letter, name, ceiling) = CEIL.into_iter().find(|(_, _, c)| error < *c).unwrap();
@@ -170,16 +176,25 @@ pub fn grade_for_error(error: f64) -> Grade {
     } else {
         "−"
     };
-    Grade { letter, label: format!("{name}{modifier}") }
+    Grade {
+        letter,
+        label: format!("{name}{modifier}"),
+    }
 }
 
 pub fn grade_for(model: &CatalogModel, language: &str) -> Grade {
     if !matches_language(model, language) {
-        return Grade { letter: GradeLetter::None, label: "—".into() };
+        return Grade {
+            letter: GradeLetter::None,
+            label: "—".into(),
+        };
     }
     match error_for(model, language) {
         Some(e) => grade_for_error(e),
-        None => Grade { letter: GradeLetter::None, label: "?".into() },
+        None => Grade {
+            letter: GradeLetter::None,
+            label: "?".into(),
+        },
     }
 }
 
@@ -190,12 +205,18 @@ pub fn geo_mean(xs: &[f64]) -> f64 {
 /// One grade over all your languages; "—" when it misses one.
 pub fn overall_grade(model: &CatalogModel, langs: &[String]) -> Grade {
     if langs.iter().any(|l| !matches_language(model, l)) {
-        return Grade { letter: GradeLetter::None, label: "—".into() };
+        return Grade {
+            letter: GradeLetter::None,
+            label: "—".into(),
+        };
     }
     let errors: Option<Vec<f64>> = langs.iter().map(|l| error_for(model, l)).collect();
     match errors {
         Some(e) if !e.is_empty() => grade_for_error(geo_mean(&e)),
-        _ => Grade { letter: GradeLetter::None, label: "?".into() },
+        _ => Grade {
+            letter: GradeLetter::None,
+            label: "?".into(),
+        },
     }
 }
 
@@ -215,7 +236,8 @@ pub fn is_weak_language(language: &str) -> bool {
 pub fn is_too_slow(speech_seconds: f64, wait_seconds: f64) -> bool {
     let m = methodology();
     speech_seconds >= 5.0
-        && speech_seconds / wait_seconds.max(0.05) < m.dictation_seconds / m.overall_max_wait_seconds
+        && speech_seconds / wait_seconds.max(0.05)
+            < m.dictation_seconds / m.overall_max_wait_seconds
 }
 
 /* ---------------- the picks (package `recommendModels`) ---------------- */
@@ -260,7 +282,11 @@ fn detector_identities() -> &'static HashSet<String> {
 /// Preferred languages this model hears but the detector can't identify,
 /// when the model needs the detector for Auto (package `undetectablePreferences`).
 fn has_undetectable(model: &CatalogModel, preferred: &[String]) -> bool {
-    let own: HashSet<String> = model.languages.iter().map(|l| language_identity(l)).collect();
+    let own: HashSet<String> = model
+        .languages
+        .iter()
+        .map(|l| language_identity(l))
+        .collect();
     let needs_detector = !model.capabilities.language_detection && own.len() > 1;
     needs_detector
         && preferred
@@ -297,10 +323,16 @@ fn score_models(models: &[&'static CatalogModel], languages: &[String]) -> Vec<S
         if !wanted.iter().all(|l| matches_language(model, l)) {
             continue;
         }
-        let Some(data) = ROOT.results.get(&model.id) else { continue };
-        let Some(xrt) = data.performance.accelerated.filter(|x| *x > 0.0) else { continue };
-        let errors: Option<Vec<f64>> =
-            wanted.iter().map(|l| data.accuracy.get(l).map(|c| c.error)).collect();
+        let Some(data) = ROOT.results.get(&model.id) else {
+            continue;
+        };
+        let Some(xrt) = data.performance.accelerated.filter(|x| *x > 0.0) else {
+            continue;
+        };
+        let errors: Option<Vec<f64>> = wanted
+            .iter()
+            .map(|l| data.accuracy.get(l).map(|c| c.error))
+            .collect();
         let Some(errors) = errors else { continue };
         let error = geo_mean(&errors);
         let wait = m.dictation_seconds / xrt;
@@ -310,14 +342,21 @@ fn score_models(models: &[&'static CatalogModel], languages: &[String]) -> Vec<S
             error,
             worst: errors.iter().cloned().fold(f64::MIN, f64::max),
             wait,
-            cpu_wait: data.performance.cpu.filter(|x| *x > 0.0).map(|x| m.dictation_seconds / x),
+            cpu_wait: data
+                .performance
+                .cpu
+                .filter(|x| *x > 0.0)
+                .map(|x| m.dictation_seconds / x),
             score: error + m.wait_weight * (wait - m.free_wait_seconds).max(0.0),
         });
     }
     out
 }
 
-fn lowest<'a>(items: impl IntoIterator<Item = &'a Scored>, key: impl Fn(&Scored) -> f64) -> Option<&'a Scored> {
+fn lowest<'a>(
+    items: impl IntoIterator<Item = &'a Scored>,
+    key: impl Fn(&Scored) -> f64,
+) -> Option<&'a Scored> {
     let mut best: Option<&Scored> = None;
     for item in items {
         if best.is_none_or(|b| key(item) < key(b)) {
@@ -328,7 +367,10 @@ fn lowest<'a>(items: impl IntoIterator<Item = &'a Scored>, key: impl Fn(&Scored)
 }
 
 /// Best, Fast and Accurate for these languages, as the package picks them.
-fn recommend(models: &[&'static CatalogModel], languages: &[String]) -> Vec<(&'static CatalogModel, Vec<&'static str>)> {
+fn recommend(
+    models: &[&'static CatalogModel],
+    languages: &[String],
+) -> Vec<(&'static CatalogModel, Vec<&'static str>)> {
     if languages.is_empty() {
         return Vec::new();
     }
@@ -348,7 +390,10 @@ fn recommend(models: &[&'static CatalogModel], languages: &[String]) -> Vec<(&'s
             .map(|md| (md, vec!["best", "fast", "accurate"]))
             .collect();
     }
-    let within: Vec<&Scored> = scored.iter().filter(|c| c.worst < m.max_language_error_percent).collect();
+    let within: Vec<&Scored> = scored
+        .iter()
+        .filter(|c| c.worst < m.max_language_error_percent)
+        .collect();
     let detecting: Vec<&Scored> = within.iter().copied().filter(|c| !c.manual).collect();
     let usable = !within.is_empty();
     // Quality first, then automatic language switching.
@@ -359,28 +404,56 @@ fn recommend(models: &[&'static CatalogModel], languages: &[String]) -> Vec<(&'s
     } else {
         scored.iter().collect()
     };
-    let in_budget: Vec<&Scored> = pool.iter().copied().filter(|c| c.wait <= m.overall_max_wait_seconds).collect();
+    let in_budget: Vec<&Scored> = pool
+        .iter()
+        .copied()
+        .filter(|c| c.wait <= m.overall_max_wait_seconds)
+        .collect();
     let overall = if usable {
-        lowest(if in_budget.is_empty() { pool.iter().copied() } else { in_budget.iter().copied() }.collect::<Vec<_>>(), |c| c.score)
+        lowest(
+            if in_budget.is_empty() {
+                pool.iter().copied()
+            } else {
+                in_budget.iter().copied()
+            }
+            .collect::<Vec<_>>(),
+            |c| c.score,
+        )
     } else {
         lowest(pool.iter().copied(), |c| c.worst + c.error / 1000.0)
     }
     .unwrap();
-    let on_cpu: Vec<&Scored> = pool.iter().copied().filter(|c| c.cpu_wait.is_some()).collect();
+    let on_cpu: Vec<&Scored> = pool
+        .iter()
+        .copied()
+        .filter(|c| c.cpu_wait.is_some())
+        .collect();
     let fast = if usable {
         lowest(
-            on_cpu.iter().copied().filter(|c| c.cpu_wait.unwrap() <= m.fast_cpu_max_wait_seconds),
+            on_cpu
+                .iter()
+                .copied()
+                .filter(|c| c.cpu_wait.unwrap() <= m.fast_cpu_max_wait_seconds),
             |c| c.error,
         )
-        .or_else(|| lowest(on_cpu.iter().copied(), |c| c.cpu_wait.unwrap() + c.error / 1000.0))
+        .or_else(|| {
+            lowest(on_cpu.iter().copied(), |c| {
+                c.cpu_wait.unwrap() + c.error / 1000.0
+            })
+        })
         .unwrap_or(overall)
     } else {
         overall
     };
     let accurate = if usable {
-        lowest(pool.iter().copied().filter(|c| c.wait <= m.accurate_max_wait_seconds), |c| c.error)
-            .or_else(|| lowest(pool.iter().copied(), |c| c.error))
-            .unwrap_or(overall)
+        lowest(
+            pool.iter()
+                .copied()
+                .filter(|c| c.wait <= m.accurate_max_wait_seconds),
+            |c| c.error,
+        )
+        .or_else(|| lowest(pool.iter().copied(), |c| c.error))
+        .unwrap_or(overall)
     } else {
         overall
     };
@@ -402,10 +475,14 @@ pub fn picks_for(languages: &[String], offered: &[&'static CatalogModel]) -> Vec
         .into_iter()
         .filter(|(m, _)| offered.iter().any(|o| o.id == m.id))
         .filter_map(|(model, roles)| {
-            let role = [("best", PickRole::Pick), ("fast", PickRole::Faster), ("accurate", PickRole::Accurate)]
-                .into_iter()
-                .find(|(p, _)| roles.contains(p))?
-                .1;
+            let role = [
+                ("best", PickRole::Pick),
+                ("fast", PickRole::Faster),
+                ("accurate", PickRole::Accurate),
+            ]
+            .into_iter()
+            .find(|(p, _)| roles.contains(p))?
+            .1;
             Some(ModelPick { model, role })
         })
         .collect();
@@ -450,8 +527,15 @@ pub fn group_models(
             let errors: Option<Vec<f64>> = languages.iter().map(|l| error_for(model, l)).collect();
             ModelRow {
                 model,
-                role: picks.iter().find(|p| p.model.id == model.id).map(|p| p.role),
-                missing: languages.iter().filter(|l| !matches_language(model, l)).cloned().collect(),
+                role: picks
+                    .iter()
+                    .find(|p| p.model.id == model.id)
+                    .map(|p| p.role),
+                missing: languages
+                    .iter()
+                    .filter(|l| !matches_language(model, l))
+                    .cloned()
+                    .collect(),
                 error: errors.filter(|e| !e.is_empty()).map(|e| geo_mean(&e)),
                 wait: wait_for(model, tier),
             }
@@ -462,7 +546,8 @@ pub fn group_models(
         .iter()
         .filter(|r| r.missing.is_empty())
         .filter_map(|r| {
-            let errors: Option<Vec<f64>> = languages.iter().map(|l| error_for(r.model, l)).collect();
+            let errors: Option<Vec<f64>> =
+                languages.iter().map(|l| error_for(r.model, l)).collect();
             let errors = errors?;
             let wait = r.wait?;
             Some((
@@ -476,15 +561,27 @@ pub fn group_models(
         scored.retain(|s| s.1 <= m.max_language_error_percent);
     }
     scored.sort_by(|a, b| a.2.total_cmp(&b.2));
-    let rank: HashMap<String, usize> = scored.into_iter().enumerate().map(|(i, s)| (s.0, i)).collect();
+    let rank: HashMap<String, usize> = scored
+        .into_iter()
+        .enumerate()
+        .map(|(i, s)| (s.0, i))
+        .collect();
     let score = |r: &ModelRow| {
         rank.get(&r.model.id)
             .map(|i| *i as f64)
             .unwrap_or(100.0 + r.error.unwrap_or(99.0))
     };
-    let mut others: Vec<ModelRow> = rows.iter().filter(|r| r.role.is_none() && r.missing.is_empty()).cloned().collect();
+    let mut others: Vec<ModelRow> = rows
+        .iter()
+        .filter(|r| r.role.is_none() && r.missing.is_empty())
+        .cloned()
+        .collect();
     others.sort_by(|a, b| score(a).total_cmp(&score(b)));
-    let mut partial: Vec<ModelRow> = rows.iter().filter(|r| r.role.is_none() && !r.missing.is_empty()).cloned().collect();
+    let mut partial: Vec<ModelRow> = rows
+        .iter()
+        .filter(|r| r.role.is_none() && !r.missing.is_empty())
+        .cloned()
+        .collect();
     partial.sort_by(|a, b| {
         a.missing
             .len()
@@ -543,7 +640,14 @@ impl ModelCatalog {
             .collect();
         let picks = picks_for(&langs, &offered);
         let groups = group_models(&langs, tier, &offered, &picks);
-        Self { langs, tier: Some(tier), info_by_repo, offered, picks, groups }
+        Self {
+            langs,
+            tier: Some(tier),
+            info_by_repo,
+            offered,
+            picks,
+            groups,
+        }
     }
 
     pub fn info_for(&self, model: &CatalogModel) -> Option<&ModelInfo> {
@@ -581,15 +685,20 @@ pub fn spoken_languages() -> &'static [String] {
     static LIST: Lazy<Vec<String>> = Lazy::new(|| {
         let mut support: HashMap<String, usize> = HashMap::new();
         for model in ROOT.models.iter().filter(|m| m.role == "asr") {
-            let ids: HashSet<String> = model.languages.iter().map(|l| language_identity(l)).collect();
+            let ids: HashSet<String> = model
+                .languages
+                .iter()
+                .map(|l| language_identity(l))
+                .collect();
             for id in ids {
                 *support.entry(id).or_default() += 1;
             }
         }
         let mut list: Vec<(String, usize)> = support.into_iter().collect();
         list.sort_by(|a, b| {
-            b.1.cmp(&a.1)
-                .then_with(|| crate::languages::language_name(&a.0).cmp(&crate::languages::language_name(&b.0)))
+            b.1.cmp(&a.1).then_with(|| {
+                crate::languages::language_name(&a.0).cmp(&crate::languages::language_name(&b.0))
+            })
         });
         list.into_iter().map(|(c, _)| c).collect()
     });
@@ -629,19 +738,46 @@ mod tests {
                 .collect()
         };
         let cases: &[(&[&str], &[(&str, &[&str])])] = &[
-            (&["en"], &[("parakeet-unified-en-0.6b", &["best", "fast"]), ("Qwen3-ASR-1.7B", &["accurate"])]),
-            (&["de", "en"], &[("parakeet-ultra", &["best", "fast"]), ("Qwen3-ASR-1.7B", &["accurate"])]),
+            (
+                &["en"],
+                &[
+                    ("parakeet-unified-en-0.6b", &["best", "fast"]),
+                    ("Qwen3-ASR-1.7B", &["accurate"]),
+                ],
+            ),
+            (
+                &["de", "en"],
+                &[
+                    ("parakeet-ultra", &["best", "fast"]),
+                    ("Qwen3-ASR-1.7B", &["accurate"]),
+                ],
+            ),
             (
                 &["zh", "en"],
-                &[("Qwen3-ASR-0.6B", &["best"]), ("Fun-ASR-Nano-2512", &["fast"]), ("Qwen3-ASR-1.7B", &["accurate"])],
+                &[
+                    ("Qwen3-ASR-0.6B", &["best"]),
+                    ("Fun-ASR-Nano-2512", &["fast"]),
+                    ("Qwen3-ASR-1.7B", &["accurate"]),
+                ],
             ),
-            (&["ja"], &[("Fun-ASR-MLT-Nano-2512", &["best", "accurate"]), ("SenseVoiceSmall", &["fast"])]),
-            (&["ga", "en"], &[("Fun-ASR-MLT-Nano-2512", &["best", "fast", "accurate"])]),
+            (
+                &["ja"],
+                &[
+                    ("Fun-ASR-MLT-Nano-2512", &["best", "accurate"]),
+                    ("SenseVoiceSmall", &["fast"]),
+                ],
+            ),
+            (
+                &["ga", "en"],
+                &[("Fun-ASR-MLT-Nano-2512", &["best", "fast", "accurate"])],
+            ),
         ];
         for (langs, expected) in cases {
             let got = ids(langs);
-            let want: Vec<(String, Vec<&str>)> =
-                expected.iter().map(|(id, r)| (id.to_string(), r.to_vec())).collect();
+            let want: Vec<(String, Vec<&str>)> = expected
+                .iter()
+                .map(|(id, r)| (id.to_string(), r.to_vec()))
+                .collect();
             assert_eq!(got, want, "languages {langs:?}");
         }
     }

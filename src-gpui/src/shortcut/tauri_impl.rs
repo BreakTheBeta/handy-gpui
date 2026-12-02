@@ -10,10 +10,10 @@ use std::cell::RefCell;
 use std::collections::HashMap;
 use std::sync::{Mutex, OnceLock};
 
+use crate::runtime::AppHandle;
 use global_hotkey::hotkey::HotKey as Shortcut;
 use global_hotkey::{GlobalHotKeyEvent, GlobalHotKeyManager, HotKeyState};
 use log::{debug, error, warn};
-use crate::runtime::AppHandle;
 
 use crate::settings::{self, ShortcutBinding};
 
@@ -53,7 +53,12 @@ fn with_manager<R: Send + 'static>(
                             "tauri global-shortcut event: binding={}, shortcut={}, state={:?}",
                             binding_id, shortcut_string, event.state
                         );
-                        handle_shortcut_event(&app_for_handler, &binding_id, &shortcut_string, is_pressed);
+                        handle_shortcut_event(
+                            &app_for_handler,
+                            &binding_id,
+                            &shortcut_string,
+                            is_pressed,
+                        );
                     }
                 }));
                 *slot = Some(manager);
@@ -68,7 +73,8 @@ fn with_manager<R: Send + 'static>(
     app.dispatch(move |_| {
         let _ = tx.send(run());
     });
-    rx.recv().map_err(|_| "main thread did not answer".to_string())?
+    rx.recv()
+        .map_err(|_| "main thread did not answer".to_string())?
 }
 
 /// Initialize shortcuts using Tauri's global-shortcut plugin
@@ -143,14 +149,14 @@ pub fn register_shortcut(app: &AppHandle, binding: ShortcutBinding) -> Result<()
         return Err(e);
     }
 
-    let shortcut = binding
-        .current_binding
-        .parse::<Shortcut>()
-        .map_err(|e| {
-            let msg = format!("Failed to parse shortcut '{}': {}", binding.current_binding, e);
-            error!("register_tauri_shortcut parse error: {}", msg);
-            msg
-        })?;
+    let shortcut = binding.current_binding.parse::<Shortcut>().map_err(|e| {
+        let msg = format!(
+            "Failed to parse shortcut '{}': {}",
+            binding.current_binding, e
+        );
+        error!("register_tauri_shortcut parse error: {}", msg);
+        msg
+    })?;
 
     if bindings().lock().unwrap().contains_key(&shortcut.id()) {
         let msg = format!("Shortcut '{}' is already in use", binding.current_binding);
@@ -159,12 +165,14 @@ pub fn register_shortcut(app: &AppHandle, binding: ShortcutBinding) -> Result<()
     }
 
     let current = binding.current_binding.clone();
-    with_manager(app, move |m| m.register(shortcut).map_err(|e| e.to_string()))?
-        .map_err(|e| {
-            let msg = format!("Couldn't register shortcut '{}': {}", current, e);
-            error!("register_tauri_shortcut registration error: {}", msg);
-            msg
-        })?;
+    with_manager(app, move |m| {
+        m.register(shortcut).map_err(|e| e.to_string())
+    })?
+    .map_err(|e| {
+        let msg = format!("Couldn't register shortcut '{}': {}", current, e);
+        error!("register_tauri_shortcut registration error: {}", msg);
+        msg
+    })?;
     bindings()
         .lock()
         .unwrap()
@@ -184,7 +192,10 @@ pub fn unregister_shortcut(app: &AppHandle, binding: ShortcutBinding) -> Result<
     })?;
     bindings().lock().unwrap().remove(&shortcut.id());
     let current = binding.current_binding.clone();
-    with_manager(app, move |m| m.unregister(shortcut).map_err(|e| e.to_string()))?.map_err(|e| {
+    with_manager(app, move |m| {
+        m.unregister(shortcut).map_err(|e| e.to_string())
+    })?
+    .map_err(|e| {
         let msg = format!("Failed to unregister shortcut '{}': {}", current, e);
         error!("unregister_tauri_shortcut error: {}", msg);
         msg

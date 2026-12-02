@@ -1,10 +1,10 @@
 use crate::managers::model::{ModelInfo, ModelManager, RetiredModel, LANGUAGE_DETECTOR_ID};
 use crate::managers::transcription::{ModelStateEvent, TranscriptionManager};
 use crate::notices::{self, NoticeSource};
+use crate::runtime::{AppHandle, Emitter, State};
 use crate::settings::{get_settings, write_settings, ModelUnloadTimeout};
 use log::error;
 use std::sync::Arc;
-use crate::runtime::{AppHandle, Emitter, State};
 
 pub async fn get_available_models(
     model_manager: State<'_, Arc<ModelManager>>,

@@ -99,7 +99,10 @@ pub fn app_log_dir(app: &crate::runtime::AppHandle) -> Result<PathBuf, crate::ru
 
 /// Resolve a relative path against the app data directory (portable-aware).
 /// Replaces `app.path().resolve(path, BaseDirectory::AppData)`.
-pub fn resolve_app_data(app: &crate::runtime::AppHandle, relative: &str) -> Result<PathBuf, crate::runtime::Error> {
+pub fn resolve_app_data(
+    app: &crate::runtime::AppHandle,
+    relative: &str,
+) -> Result<PathBuf, crate::runtime::Error> {
     Ok(app_data_dir(app)?.join(relative))
 }
 

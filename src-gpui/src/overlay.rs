@@ -9,11 +9,11 @@
 //! `overlay-notice` (`Notice`), `recording-ready`.
 
 use crate::notices::Notice;
+use crate::runtime::{AppHandle, Emitter};
 use crate::settings;
 use crate::settings::OverlayStyle;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
-use crate::runtime::{AppHandle, Emitter};
 
 const OVERLAY_WIDTH: f64 = 266.0;
 const OVERLAY_HEIGHT: f64 = 50.0;

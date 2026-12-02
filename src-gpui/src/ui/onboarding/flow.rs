@@ -5,8 +5,8 @@
 use std::time::Duration;
 
 use gpui::{
-    div, prelude::*, AnyElement, Focusable as _, App, Context, Entity, EventEmitter,
-    FocusHandle, IntoElement, Subscription, Window,
+    div, prelude::*, AnyElement, App, Context, Entity, EventEmitter, FocusHandle, Focusable as _,
+    IntoElement, Subscription, Window,
 };
 use gpui_component::input::{InputEvent, InputState, TextareaState};
 
@@ -154,7 +154,11 @@ impl OnboardingFlow {
     ) -> Self {
         let is_preview = preview.is_some();
         let app = crate::runtime::AppHandle::global().clone();
-        let mut p = if is_preview { Progress::fresh() } else { Progress::load(&app) };
+        let mut p = if is_preview {
+            Progress::fresh()
+        } else {
+            Progress::load(&app)
+        };
         if let Some(step) = preview {
             p.step = step;
         }
@@ -172,7 +176,8 @@ impl OnboardingFlow {
         let lang_input = cx.new(|cx| InputState::new(window, cx));
         let model_input = cx.new(|cx| InputState::new(window, cx));
         let note = cx.new(|cx| {
-            TextareaState::new(window, cx).placeholder(crate::ui::i18n::t("onboarding.try.placeholder"))
+            TextareaState::new(window, cx)
+                .placeholder(crate::ui::i18n::t("onboarding.try.placeholder"))
         });
         let hub = EventHub::global(cx);
         let mut subs = vec![
@@ -198,11 +203,15 @@ impl OnboardingFlow {
             cx.subscribe(&hub, |this, _, ev: &EventPayload, cx| this.on_event(ev, cx)),
             cx.observe_window_activation(window, |_, _, cx| cx.notify()),
         ];
-        subs.push(cx.subscribe_in(&lang_input, window, |this, _, ev: &InputEvent, window, cx| {
-            if let InputEvent::PressEnter { .. } = ev {
-                this.welcome_enter(window, cx);
-            }
-        }));
+        subs.push(cx.subscribe_in(
+            &lang_input,
+            window,
+            |this, _, ev: &InputEvent, window, cx| {
+                if let InputEvent::PressEnter { .. } = ev {
+                    this.welcome_enter(window, cx);
+                }
+            },
+        ));
         let mut this = Self {
             mode,
             preview: is_preview,
@@ -254,17 +263,28 @@ impl OnboardingFlow {
         self.models.read(cx).catalog(&self.p.languages, cx)
     }
 
-    pub(super) fn download_state(&self, catalog: &ModelCatalog, model: Option<&CatalogModel>, cx: &App) -> DownloadState {
+    pub(super) fn download_state(
+        &self,
+        catalog: &ModelCatalog,
+        model: Option<&CatalogModel>,
+        cx: &App,
+    ) -> DownloadState {
         if self.preview {
             return DownloadState::None;
         }
-        let failed = self.download_failed.then_some(self.p.download_id.as_deref()).flatten();
+        let failed = self
+            .download_failed
+            .then_some(self.p.download_id.as_deref())
+            .flatten();
         self.models.read(cx).state_for(catalog, model, failed)
     }
 
     /// The picked model (on disk or downloading).
     pub(super) fn downloaded(&self, catalog: &ModelCatalog) -> Option<&'static CatalogModel> {
-        self.p.download_id.as_deref().and_then(|id| catalog.by_id(id))
+        self.p
+            .download_id
+            .as_deref()
+            .and_then(|id| catalog.by_id(id))
     }
 
     /* ---------- effects (React useEffects) ---------- */
@@ -384,7 +404,10 @@ impl OnboardingFlow {
         }
         let steps = self.steps(cx);
         let step = self.step(cx);
-        Some((steps.iter().position(|s| *s == step).unwrap_or(0), steps.len()))
+        Some((
+            steps.iter().position(|s| *s == step).unwrap_or(0),
+            steps.len(),
+        ))
     }
 
     /// Reaching return_to ends the detour.
@@ -517,8 +540,12 @@ impl OnboardingFlow {
     /// on disk. False when the app doesn't offer the model (`downloadPick`).
     fn download_pick(&mut self, id: &str, cx: &mut Context<Self>) -> bool {
         let catalog = self.catalog(cx);
-        let Some(model) = catalog.by_id(id) else { return false };
-        let Some(info) = catalog.info_for(model).cloned() else { return false };
+        let Some(model) = catalog.by_id(id) else {
+            return false;
+        };
+        let Some(info) = catalog.info_for(model).cloned() else {
+            return false;
+        };
         if let Some(prev) = self.p.download_id.as_deref().and_then(|d| catalog.by_id(d)) {
             if let Some(prev_info) = catalog.info_for(prev) {
                 let downloading = matches!(
@@ -540,7 +567,12 @@ impl OnboardingFlow {
     }
 
     /// Download a model; if it stops while it's still the pick, say so.
-    fn start_download(&mut self, model: &'static CatalogModel, info_id: String, cx: &mut Context<Self>) {
+    fn start_download(
+        &mut self,
+        model: &'static CatalogModel,
+        info_id: String,
+        cx: &mut Context<Self>,
+    ) {
         self.download_failed = false;
         let this = cx.entity().downgrade();
         let catalog_id = model.id.clone();
@@ -548,7 +580,11 @@ impl OnboardingFlow {
         self.models.update(cx, |m, cx| {
             m.download(info_id, cx, move |ok, cx| {
                 let _ = this.update(cx, |f, cx| {
-                    let done = f.models.read(cx).info(&check_id).is_some_and(|i| i.is_downloaded);
+                    let done = f
+                        .models
+                        .read(cx)
+                        .info(&check_id)
+                        .is_some_and(|i| i.is_downloaded);
                     if !ok && !done && f.p.download_id.as_deref() == Some(&catalog_id) {
                         f.download_failed = true;
                         cx.notify();
@@ -572,7 +608,11 @@ impl OnboardingFlow {
             .p
             .model_id
             .as_deref()
-            .and_then(|id| super::catalog::curated_asr().into_iter().find(|m| m.id == id))
+            .and_then(|id| {
+                super::catalog::curated_asr()
+                    .into_iter()
+                    .find(|m| m.id == id)
+            })
             .is_none_or(|m| next.iter().all(|l| super::catalog::matches_language(m, l)));
         self.set(
             |p| {
@@ -585,7 +625,12 @@ impl OnboardingFlow {
         );
     }
 
-    pub(super) fn toggle_language(&mut self, code: &str, window: &mut Window, cx: &mut Context<Self>) {
+    pub(super) fn toggle_language(
+        &mut self,
+        code: &str,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
         let mut next = self.p.languages.clone();
         if let Some(i) = next.iter().position(|c| c == code) {
             next.remove(i);
@@ -696,7 +741,10 @@ impl OnboardingFlow {
 
     fn on_complete(&mut self, e: TranscriptionCompleteEvent, cx: &mut Context<Self>) {
         self.t.generation += 1;
-        let way = self.t.take.unwrap_or(if self.t.locked { Way::Tap } else { Way::Hold });
+        let way = self
+            .t
+            .take
+            .unwrap_or(if self.t.locked { Way::Tap } else { Way::Hold });
         let text_changed = self.note.read(cx).value().as_ref() != self.note_before;
         let landed = self.note_focused || text_changed;
         self.t.waiting = false;
@@ -726,7 +774,11 @@ impl OnboardingFlow {
                 if super::catalog::is_too_slow(e.audio_seconds, e.wait_seconds) {
                     self.t.slow_wait = Some(e.wait_seconds);
                 }
-                let other = if way == Way::Hold { Way::Tap } else { Way::Hold };
+                let other = if way == Way::Hold {
+                    Way::Tap
+                } else {
+                    Way::Hold
+                };
                 if !fresh {
                     self.t.result = TakeResult::None;
                 } else if lesson(before, other) {
@@ -745,7 +797,13 @@ impl OnboardingFlow {
     }
 
     /// Run `f` after `delay` unless another take or result came in.
-    fn later(&mut self, delay: Duration, generation: u64, cx: &mut Context<Self>, f: impl FnOnce(&mut Self) + 'static) {
+    fn later(
+        &mut self,
+        delay: Duration,
+        generation: u64,
+        cx: &mut Context<Self>,
+        f: impl FnOnce(&mut Self) + 'static,
+    ) {
         cx.spawn(async move |this, cx| {
             cx.background_executor().timer(delay).await;
             let _ = this.update(cx, |flow, cx| {
@@ -778,11 +836,17 @@ impl OnboardingFlow {
     /// The demo alternates hold and tap, like the React loop's chapters.
     fn start_demo_loop(&mut self, cx: &mut Context<Self>) {
         cx.spawn(async move |this, cx| loop {
-            cx.background_executor().timer(Duration::from_millis(7200)).await;
+            cx.background_executor()
+                .timer(Duration::from_millis(7200))
+                .await;
             let alive = this
                 .update(cx, |f, cx| {
                     if f.step(cx) == Step::Demo {
-                        f.demo_way = if f.demo_way == Way::Hold { Way::Tap } else { Way::Hold };
+                        f.demo_way = if f.demo_way == Way::Hold {
+                            Way::Tap
+                        } else {
+                            Way::Hold
+                        };
                         cx.notify();
                     }
                 })

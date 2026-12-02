@@ -14,7 +14,7 @@ Thank you for helping translate Handy! This guide explains how to add or improve
 Translation files are located in:
 
 ```
-src/i18n/locales/
+src-gpui/locales/
 ├── en/
 │   └── translation.json    # English (source)
 ├── vi/
@@ -32,7 +32,7 @@ src/i18n/locales/
 Create a new folder using the [ISO 639-1 language code](https://en.wikipedia.org/wiki/List_of_ISO_639-1_codes):
 
 ```bash
-mkdir src/i18n/locales/[language-code]
+mkdir src-gpui/locales/[language-code]
 ```
 
 Examples:
@@ -47,7 +47,7 @@ Examples:
 ### Step 2: Copy the English File
 
 ```bash
-cp src/i18n/locales/en/translation.json src/i18n/locales/[language-code]/translation.json
+cp src-gpui/locales/en/translation.json src-gpui/locales/[language-code]/translation.json
 ```
 
 ### Step 3: Translate the Values
@@ -72,24 +72,15 @@ Open the file and translate only the **values** (right side), not the keys (left
 
 ### Step 4: Register Your Language
 
-Edit `src/i18n/languages.ts` and add your language metadata:
+Add a row to `APP_LANGUAGES` in `src-gpui/src/ui/i18n.rs`:
 
-```typescript
-export const LANGUAGE_METADATA: Record<
-  string,
-  { name: string; nativeName: string }
-> = {
-  en: { name: "English", nativeName: "English" },
-  es: { name: "Spanish", nativeName: "Español" },
-  fr: { name: "French", nativeName: "Français" },
-  vi: { name: "Vietnamese", nativeName: "Tiếng Việt" },
-  de: { name: "German", nativeName: "Deutsch" }, // ← Add your language
-};
+```rust
+("de", "German", "Deutsch"), // (code, English name, native name)
 ```
 
 ### Step 5: Test Your Translation
 
-1. Run the app: `bun run tauri dev`
+1. Run the app: `cd src-gpui && cargo run`
 2. Go to Settings → General → App Language
 3. Select your language
 4. Verify all text displays correctly
@@ -151,13 +142,13 @@ Some languages have complex plural rules. For now, use a general form that works
 
 ## Currently Supported Languages
 
-See [language metadata](src/i18n/languages.ts) for the current language names and codes, and [locale folders](src/i18n/locales) for their translation files. The app discovers supported languages from these folders.
+See `APP_LANGUAGES` in [i18n.rs](src-gpui/src/ui/i18n.rs) for the current language names and codes, and [locale folders](src-gpui/locales) for their translation files. The app discovers supported languages from these folders.
 
-[English](src/i18n/locales/en/translation.json) is the source language. Existing translations may still need corrections or updates.
+[English](src-gpui/locales/en/translation.json) is the source language. Existing translations may still need corrections or updates.
 
 ## Requested Languages
 
-We welcome additional languages that are not yet in the [locale folders](src/i18n/locales), as well as [improvements to existing translations](#improving-existing-translations).
+We welcome additional languages that are not yet in the [locale folders](src-gpui/locales), as well as [improvements to existing translations](#improving-existing-translations).
 
 ---
 

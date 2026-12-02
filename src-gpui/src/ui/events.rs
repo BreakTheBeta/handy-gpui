@@ -11,8 +11,8 @@
 
 use gpui::{App, AppContext as _, Entity, EventEmitter, Global};
 
-pub use crate::runtime::EventPayload;
 use crate::runtime::AppHandle;
+pub use crate::runtime::EventPayload;
 
 pub struct EventHub;
 

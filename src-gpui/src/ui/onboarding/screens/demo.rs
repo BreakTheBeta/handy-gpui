@@ -31,9 +31,17 @@ const SAMPLES: &[(&str, &str)] = &[
 pub fn demo_line(languages: &[String], script: ScriptChoice, way: Way) -> String {
     let i = if way == Way::Hold { 0 } else { 1 };
     let en = ["en".to_string()];
-    let langs = if languages.is_empty() { &en[..] } else { languages };
+    let langs = if languages.is_empty() {
+        &en[..]
+    } else {
+        languages
+    };
     let language = &langs[i % langs.len()];
-    let key = if is_chinese(language) { script.id() } else { language.as_str() };
+    let key = if is_chinese(language) {
+        script.id()
+    } else {
+        language.as_str()
+    };
     let Some((_, sample)) = SAMPLES.iter().find(|(k, _)| *k == key) else {
         return if way == Way::Hold {
             "Yes! Running ten minutes late, save me a seat.".into()
@@ -140,7 +148,12 @@ impl OnboardingFlow {
                             .child(
                                 div()
                                     .when(way == Way::Hold, |el| {
-                                        el.self_end().px_3().py_1p5().rounded(px(12.)).bg(theme.primary).text_color(theme.primary_foreground)
+                                        el.self_end()
+                                            .px_3()
+                                            .py_1p5()
+                                            .rounded(px(12.))
+                                            .bg(theme.primary)
+                                            .text_color(theme.primary_foreground)
                                     })
                                     .child(line),
                             ),
@@ -153,14 +166,28 @@ impl OnboardingFlow {
             .justify_center()
             .gap(px(14.))
             .text_sm()
-            .child(div().text_color(theme.muted_foreground).child(t("onboarding.demo.yourShortcut")))
+            .child(
+                div()
+                    .text_color(theme.muted_foreground)
+                    .child(t("onboarding.demo.yourShortcut")),
+            )
             .child(keycaps(&shortcut, false, cx));
         let content = div().flex().flex_col().child(screen).child(keys);
 
         let primary = if failed {
-            shell::primary("demo-retry", t("onboarding.download.retryDownload"), false, cx.listener(|this, _, _, cx| this.retry_download(cx)))
+            shell::primary(
+                "demo-retry",
+                t("onboarding.download.retryDownload"),
+                false,
+                cx.listener(|this, _, _, cx| this.retry_download(cx)),
+            )
         } else {
-            shell::primary("demo-try", t("onboarding.demo.tryIt"), !ready, cx.listener(|this, _, _, cx| this.next(cx)))
+            shell::primary(
+                "demo-try",
+                t("onboarding.demo.tryIt"),
+                !ready,
+                cx.listener(|this, _, _, cx| this.next(cx)),
+            )
         };
         Shell {
             progress: self.progress(cx),

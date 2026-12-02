@@ -17,7 +17,9 @@ use gpui_component::{ActiveTheme as _, Disableable as _, Icon, IconName, Sizable
 
 use self::transcribe_files::{pick_and_transcribe_files, transcribe_files, FileReads};
 use crate::managers::history::{HistoryEntry, HistoryManager, HistoryUpdatePayload};
-use crate::managers::transcription_jobs::{TranscriptionJob, TranscriptionJobManager, TranscriptionJobStatus};
+use crate::managers::transcription_jobs::{
+    TranscriptionJob, TranscriptionJobManager, TranscriptionJobStatus,
+};
 use crate::runtime::clipboard::ClipboardExt as _;
 use crate::runtime::AppHandle;
 use crate::ui::audio_player::{AudioPlayer, LoadRequest};
@@ -134,9 +136,11 @@ impl HistorySettings {
                             if first {
                                 this.entries = page.entries;
                             } else {
-                                let have: HashSet<i64> = this.entries.iter().map(|e| e.id).collect();
-                                this.entries
-                                    .extend(page.entries.into_iter().filter(|e| !have.contains(&e.id)));
+                                let have: HashSet<i64> =
+                                    this.entries.iter().map(|e| e.id).collect();
+                                this.entries.extend(
+                                    page.entries.into_iter().filter(|e| !have.contains(&e.id)),
+                                );
                             }
                             this.has_more = page.has_more;
                         }
@@ -366,7 +370,11 @@ impl HistorySettings {
             .child(
                 icon_button(
                     "copy",
-                    Icon::new(if self.copied.contains(&id) { IconName::Check } else { IconName::Copy }),
+                    Icon::new(if self.copied.contains(&id) {
+                        IconName::Check
+                    } else {
+                        IconName::Copy
+                    }),
                     t("settings.history.copyToClipboard"),
                 )
                 .disabled(!has_text || retrying)
@@ -375,8 +383,12 @@ impl HistorySettings {
             .child(
                 icon_button(
                     "star",
-                    Icon::new(if entry.saved { IconName::StarFill } else { IconName::Star })
-                        .when(entry.saved, |i| i.text_color(theme.primary)),
+                    Icon::new(if entry.saved {
+                        IconName::StarFill
+                    } else {
+                        IconName::Star
+                    })
+                    .when(entry.saved, |i| i.text_color(theme.primary)),
                     if entry.saved {
                         t("settings.history.unsave")
                     } else {
@@ -386,12 +398,20 @@ impl HistorySettings {
                 .on_click(cx.listener(move |this, _, _, cx| this.toggle_saved(id, cx))),
             )
             .child(if retrying {
-                icon_button("cancel", Icon::new(IconName::Close), t("settings.history.cancelTranscription"))
-                    .disabled(self.cancelling.contains(&id))
-                    .on_click(cx.listener(move |this, _, _, cx| this.cancel(id, cx)))
+                icon_button(
+                    "cancel",
+                    Icon::new(IconName::Close),
+                    t("settings.history.cancelTranscription"),
+                )
+                .disabled(self.cancelling.contains(&id))
+                .on_click(cx.listener(move |this, _, _, cx| this.cancel(id, cx)))
             } else {
-                icon_button("retry", svg(icons::ROTATE_CCW), t("settings.history.retranscribe"))
-                    .on_click(cx.listener(move |this, _, _, cx| this.retry(id, cx)))
+                icon_button(
+                    "retry",
+                    svg(icons::ROTATE_CCW),
+                    t("settings.history.retranscribe"),
+                )
+                .on_click(cx.listener(move |this, _, _, cx| this.retry(id, cx)))
             })
             .child(
                 icon_button("delete", svg(icons::TRASH), t("settings.history.delete"))
@@ -699,7 +719,12 @@ impl Render for HistorySettings {
                     ),
             );
 
-        div().relative().w_full().min_h(px(400.)).child(body).child(overlay)
+        div()
+            .relative()
+            .w_full()
+            .min_h(px(400.))
+            .child(body)
+            .child(overlay)
     }
 }
 

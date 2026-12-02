@@ -63,7 +63,11 @@ impl log::Log for Logger {
             if let Ok(mut guard) = self.file.lock() {
                 if let Some((path, file)) = guard.as_mut() {
                     let _ = writeln!(file, "{line}");
-                    if file.metadata().map(|m| m.len() > MAX_FILE_SIZE).unwrap_or(false) {
+                    if file
+                        .metadata()
+                        .map(|m| m.len() > MAX_FILE_SIZE)
+                        .unwrap_or(false)
+                    {
                         // KeepOne: move the full file aside, start fresh.
                         let old = path.with_extension("log.old");
                         let _ = std::fs::rename(&*path, old);
@@ -104,7 +108,11 @@ pub fn init(app: &AppHandle, console: env_filter::Filter, headless: bool) {
     let file = dir.and_then(|dir| {
         std::fs::create_dir_all(&dir).ok()?;
         let path = dir.join("handy.log");
-        let f = OpenOptions::new().create(true).append(true).open(&path).ok()?;
+        let f = OpenOptions::new()
+            .create(true)
+            .append(true)
+            .open(&path)
+            .ok()?;
         Some((path, f))
     });
     let logger = Logger {

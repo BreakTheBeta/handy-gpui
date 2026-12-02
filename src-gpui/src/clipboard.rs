@@ -1,4 +1,6 @@
 use crate::input::{self, EnigoState};
+use crate::runtime::clipboard::ClipboardExt;
+use crate::runtime::AppHandle;
 #[cfg(target_os = "linux")]
 use crate::settings::TypingTool;
 use crate::settings::{get_settings, AppSettings, AutoSubmitKey, ClipboardHandling, PasteMethod};
@@ -9,8 +11,6 @@ use std::process::Command;
 use std::sync::OnceLock;
 use std::sync::{mpsc, Mutex, PoisonError};
 use std::time::Duration;
-use crate::runtime::AppHandle;
-use crate::runtime::clipboard::ClipboardExt;
 
 #[cfg(target_os = "linux")]
 use crate::utils::{is_gnome_wayland, is_kde_wayland, is_wayland};

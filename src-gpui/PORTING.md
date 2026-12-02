@@ -1,9 +1,8 @@
 # Porting Handy from Tauri to GPUI
 
-`src-gpui/` is the GPUI build of Handy. The React front end has been removed
-from this repo; its reference lives upstream at
-https://github.com/cjpais/Handy/tree/main/src. `src-tauri/` is the Tauri
-backend kept as a reference (and for `resources/`) — read it, never edit it.
+`src-gpui/` is the GPUI build of Handy. The original Tauri backend
+(`src-tauri/`) and React front end (`src/`) are no longer in this repo; use
+upstream https://github.com/cjpais/Handy as the behavioural reference.
 Translations live in `src-gpui/locales/`, release notes in
 `src-gpui/release-notes/`. Targets:
 macOS and Linux (X11 + Wayland). Windows code may stay behind `cfg(windows)`

@@ -13,11 +13,11 @@ mod handler;
 pub mod handy_keys;
 pub mod tauri_impl;
 
+use crate::runtime::{AppHandle, Emitter};
 use log::{debug, error, info, warn};
 use serde::Serialize;
 use specta::Type;
 use std::sync::atomic::{AtomicBool, Ordering};
-use crate::runtime::{AppHandle, Emitter};
 
 #[cfg(all(target_os = "macos", target_arch = "aarch64"))]
 use crate::settings::APPLE_INTELLIGENCE_DEFAULT_MODEL_ID;
@@ -1417,8 +1417,8 @@ pub async fn get_available_accelerators(
 
 #[cfg(test)]
 mod tests {
-    use handy_keys::Hotkey;
     use global_hotkey::hotkey::HotKey as Shortcut;
+    use handy_keys::Hotkey;
 
     #[test]
     fn compound_shortcut_keys_parse_on_both_backends() {

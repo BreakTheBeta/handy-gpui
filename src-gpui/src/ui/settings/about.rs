@@ -23,38 +23,7 @@ const SOURCE_URL: &str = "https://github.com/cjpais/Handy";
 /// releases page instead.
 const RELEASES_URL: &str = "https://github.com/BreakTheBeta/handy-gpui/releases";
 
-/// (code, English name, native name), in React `languages.ts` priority order.
-const LANGUAGE_METADATA: &[(&str, &str, &str)] = &[
-    ("en", "English", "English"),
-    ("zh", "Simplified Chinese", "简体中文"),
-    ("zh-TW", "Traditional Chinese", "繁體中文"),
-    ("es", "Spanish", "Español"),
-    ("fr", "French", "Français"),
-    ("de", "German", "Deutsch"),
-    ("ja", "Japanese", "日本語"),
-    ("ko", "Korean", "한국어"),
-    ("vi", "Vietnamese", "Tiếng Việt"),
-    ("pl", "Polish", "Polski"),
-    ("it", "Italian", "Italiano"),
-    ("ru", "Russian", "Русский"),
-    ("uk", "Ukrainian", "Українська"),
-    ("pt", "Portuguese", "Português"),
-    ("cs", "Czech", "Čeština"),
-    ("tr", "Turkish", "Türkçe"),
-    ("ar", "Arabic", "العربية"),
-    ("he", "Hebrew", "עברית"),
-    ("sv", "Swedish", "Svenska"),
-    ("bg", "Bulgarian", "Български"),
-    ("nl", "Dutch", "Nederlands"),
-    ("ne", "Nepali", "नेपाली"),
-    ("hi", "Hindi", "हिन्दी"),
-    ("da", "Danish", "Dansk"),
-    ("ca", "Catalan", "Català"),
-    ("id", "Indonesian", "Bahasa Indonesia"),
-    ("th", "Thai", "ไทย"),
-    ("hu", "Hungarian", "Magyar"),
-    ("hy", "Armenian", "Հայերեն"),
-];
+use crate::ui::i18n::APP_LANGUAGES as LANGUAGE_METADATA;
 
 /// Shipped locales as dropdown options: known ones by priority, then any
 /// locale without metadata alphabetically (React `SUPPORTED_LANGUAGES`).
@@ -294,7 +263,11 @@ impl Render for AboutSettings {
             .flex_col()
             .gap_6()
             .w_full()
-            .child(settings_group(Some(t("settings.about.title").into()), rows, cx))
+            .child(settings_group(
+                Some(t("settings.about.title").into()),
+                rows,
+                cx,
+            ))
             .child(settings_group(
                 Some(t("settings.about.acknowledgments.title").into()),
                 acknowledgments,

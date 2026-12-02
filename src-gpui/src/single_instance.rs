@@ -30,7 +30,11 @@ pub fn acquire(_args: &CliArgs) -> Outcome {
     let path = socket_path();
     if let Ok(mut stream) = UnixStream::connect(&path) {
         let args: Vec<String> = std::env::args().skip(1).collect();
-        let _ = writeln!(stream, "{}", serde_json::to_string(&args).unwrap_or_default());
+        let _ = writeln!(
+            stream,
+            "{}",
+            serde_json::to_string(&args).unwrap_or_default()
+        );
         return Outcome::Forwarded;
     }
     let _ = std::fs::remove_file(&path);
@@ -39,7 +43,8 @@ pub fn acquire(_args: &CliArgs) -> Outcome {
         Err(e) => {
             log::warn!("Single-instance socket unavailable ({e}); continuing without it");
             // Bind a throwaway listener so the caller's type is satisfied.
-            let fallback = std::env::temp_dir().join(format!("handy-gpui-{}.sock", std::process::id()));
+            let fallback =
+                std::env::temp_dir().join(format!("handy-gpui-{}.sock", std::process::id()));
             Outcome::Primary(UnixListener::bind(fallback).expect("bind fallback socket"))
         }
     }
