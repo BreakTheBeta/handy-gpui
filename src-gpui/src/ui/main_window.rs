@@ -85,7 +85,7 @@ pub fn show(cx: &mut App) {
         window_bounds: Some(WindowBounds::Windowed(bounds)),
         window_min_size: Some(size(px(w as f32), px(h as f32))),
         titlebar: Some(gpui::TitlebarOptions {
-            title: Some("Handy".into()),
+            title: Some("rusty-hand".into()),
             ..Default::default()
         }),
         focus: true,

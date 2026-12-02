@@ -44,7 +44,7 @@ pub fn acquire(_args: &CliArgs) -> Outcome {
             log::warn!("Single-instance socket unavailable ({e}); continuing without it");
             // Bind a throwaway listener so the caller's type is satisfied.
             let fallback =
-                std::env::temp_dir().join(format!("handy-gpui-{}.sock", std::process::id()));
+                std::env::temp_dir().join(format!("rusty-hand-{}.sock", std::process::id()));
             Outcome::Primary(UnixListener::bind(fallback).expect("bind fallback socket"))
         }
     }

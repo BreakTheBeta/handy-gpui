@@ -5,10 +5,10 @@ description = "Handy, ported from Tauri to GPUI"
 authors = ["cjpais", "BreakTheBeta"]
 edition = "2021"
 license = "MIT"
-default-run = "handy"
+default-run = "rusty-hand"
 
 [[bin]]
-name = "handy"
+name = "rusty-hand"
 path = "src/main.rs"
 
 [lib]

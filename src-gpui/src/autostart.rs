@@ -58,7 +58,7 @@ pub fn apply_autostart(app: &AppHandle, enabled: bool) {
 fn launcher() -> Result<auto_launch::AutoLaunch, String> {
     let exe = std::env::current_exe().map_err(|e| e.to_string())?;
     auto_launch::AutoLaunchBuilder::new()
-        .set_app_name("Handy")
+        .set_app_name("rusty-hand")
         .set_app_path(&exe.to_string_lossy())
         .set_args(&["--auto-launch"])
         .build()

@@ -1,6 +1,6 @@
 //! Tauri's path resolver, for the directories Handy uses.
 //!
-//! Data lives under its own identifier (`com.pais.handy.gpui`) so the port
+//! Data lives under its own identifier (`com.breakthebeta.rusty-hand`) so the port
 //! never touches an installed Tauri Handy's settings or history. Set
 //! `HANDY_SHARE_TAURI_DATA=1` to use the Tauri app's directory instead (shares
 //! downloaded models; do not run both apps at once).
@@ -9,7 +9,7 @@ use std::path::{Path, PathBuf};
 
 use super::{Error, Result};
 
-pub const IDENTIFIER: &str = "com.pais.handy.gpui";
+pub const IDENTIFIER: &str = "com.breakthebeta.rusty-hand";
 const TAURI_IDENTIFIER: &str = "com.pais.handy";
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -82,7 +82,7 @@ impl PathResolver {
             if let Some(exe_dir) = exe.parent() {
                 let candidates = [
                     exe_dir.join("../Resources"),
-                    exe_dir.join("../lib/handy-gpui"),
+                    exe_dir.join("../lib/rusty-hand"),
                     exe_dir.to_path_buf(),
                 ];
                 for c in candidates {

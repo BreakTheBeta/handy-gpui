@@ -36,21 +36,21 @@ feature) so you don't need Xcode's Metal Toolchain. For release builds install
 it (`xcodebuild -downloadComponent MetalToolchain`) and build with
 `--no-default-features` for precompiled shaders.
 
-Data lives under `com.pais.handy.gpui` (e.g.
-`~/Library/Application Support/com.pais.handy.gpui`), separate from upstream
+Data lives under `com.breakthebeta.rusty-hand` (e.g.
+`~/Library/Application Support/com.breakthebeta.rusty-hand`), separate from upstream
 Handy. Set `HANDY_SHARE_TAURI_DATA=1` to reuse an installed upstream Handy's
 data and downloaded models (don't run both at once).
 
 ## CLI
 
 ```sh
-handy --toggle-transcription    # toggle recording in the running instance
-handy --toggle-post-process     # toggle recording with post-processing
-handy --cancel                  # cancel the current operation
-handy --start-hidden            # start without the settings window
-handy --no-tray                 # start without the tray icon
-handy --debug                   # debug mode with verbose logging
-handy --transcribe-file a.wav   # headless one-shot transcription (see --help)
+rusty-hand --toggle-transcription    # toggle recording in the running instance
+rusty-hand --toggle-post-process     # toggle recording with post-processing
+rusty-hand --cancel                  # cancel the current operation
+rusty-hand --start-hidden            # start without the settings window
+rusty-hand --no-tray                 # start without the tray icon
+rusty-hand --debug                   # debug mode with verbose logging
+rusty-hand --transcribe-file a.wav   # headless one-shot transcription (see --help)
 ```
 
 Debug mode in the app: `Cmd+Shift+D` (macOS) / `Ctrl+Shift+D` (Linux).
