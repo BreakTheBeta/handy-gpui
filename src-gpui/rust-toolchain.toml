@@ -1,0 +1,4 @@
+[toolchain]
+# gpui-pre needs str::trim_prefix (stable in 1.100).
+channel = "1.100.0"
+components = ["rustfmt", "clippy"]
