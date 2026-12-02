@@ -11,6 +11,7 @@
 pub mod events;
 pub mod i18n;
 pub mod main_window;
+pub mod models;
 pub mod onboarding;
 pub mod overlay;
 pub mod settings;
