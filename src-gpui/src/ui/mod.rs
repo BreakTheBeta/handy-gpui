@@ -8,6 +8,7 @@
 //! * [`onboarding`] – first-run flow
 //! * [`i18n`], [`theme`], [`widgets`] – shared helpers
 
+pub mod audio_player;
 pub mod controls;
 pub mod events;
 pub mod i18n;
