@@ -1,4 +1,5 @@
-//! Translations: the React app's i18next JSON, embedded at build time, with
+//! Translations: `locales/*/translation.json` (i18next format, from the React
+//! app), embedded at build time, with
 //! the same dotted keys and `{{var}}` interpolation.
 
 use std::collections::HashMap;

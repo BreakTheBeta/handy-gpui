@@ -266,7 +266,7 @@ fn split_versioned_so(name: &str) -> Option<(&str, usize)> {
 
 /// Generate tray menu translations from frontend locale files.
 ///
-/// Source of truth: src/i18n/locales/*/translation.json
+/// Source of truth: src-gpui/locales/*/translation.json
 /// The English "tray" section defines the struct fields, plus every
 /// `errors.*Title` for notice titles.
 fn generate_tray_translations() {
@@ -275,9 +275,9 @@ fn generate_tray_translations() {
     use std::path::Path;
 
     let out_dir = std::env::var("OUT_DIR").unwrap();
-    let locales_dir = Path::new("../src/i18n/locales");
+    let locales_dir = Path::new("locales");
 
-    println!("cargo:rerun-if-changed=../src/i18n/locales");
+    println!("cargo:rerun-if-changed=locales");
 
     // Collect all locale translations
     let mut translations: BTreeMap<String, serde_json::Value> = BTreeMap::new();
@@ -319,7 +319,7 @@ fn generate_tray_translations() {
 
     // Generate code
     let mut out = String::from(
-        "// Auto-generated from src/i18n/locales/*/translation.json - do not edit\n\n",
+        "// Auto-generated from src-gpui/locales/*/translation.json - do not edit\n\n",
     );
 
     // Struct
@@ -581,7 +581,7 @@ fn is_command_line_tools_only() -> bool {
 fn generate_ui_locales() {
     use std::fmt::Write as _;
     let out_dir = std::env::var("OUT_DIR").unwrap();
-    let locales_dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../src/i18n/locales");
+    let locales_dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("locales");
     println!("cargo:rerun-if-changed={}", locales_dir.display());
     let mut entries: Vec<_> = std::fs::read_dir(&locales_dir)
         .expect("read locales")

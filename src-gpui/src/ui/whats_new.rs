@@ -11,10 +11,10 @@ use crate::ui::state::AppState;
 
 /// (file name, markdown) for every release note.
 const NOTES: &[(&str, &str)] = &[
-    ("0.9.0.md", include_str!("../../../src/content/release-notes/0.9.0.md")),
-    ("0.9.7.md", include_str!("../../../src/content/release-notes/0.9.7.md")),
-    ("0.10.0.md", include_str!("../../../src/content/release-notes/0.10.0.md")),
-    ("0.10.1.linux.md", include_str!("../../../src/content/release-notes/0.10.1.linux.md")),
+    ("0.9.0.md", include_str!("../../release-notes/0.9.0.md")),
+    ("0.9.7.md", include_str!("../../release-notes/0.9.7.md")),
+    ("0.10.0.md", include_str!("../../release-notes/0.10.0.md")),
+    ("0.10.1.linux.md", include_str!("../../release-notes/0.10.1.linux.md")),
 ];
 
 #[derive(Clone, Debug, PartialEq)]

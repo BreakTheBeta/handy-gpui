@@ -1,7 +1,11 @@
 # Porting Handy from Tauri to GPUI
 
-`src-gpui/` is the GPUI build of Handy. `src-tauri/` (Rust) and `src/` (React)
-are the **reference implementation** — read them, never edit them. Targets:
+`src-gpui/` is the GPUI build of Handy. The React front end has been removed
+from this repo; its reference lives upstream at
+https://github.com/cjpais/Handy/tree/main/src. `src-tauri/` is the Tauri
+backend kept as a reference (and for `resources/`) — read it, never edit it.
+Translations live in `src-gpui/locales/`, release notes in
+`src-gpui/release-notes/`. Targets:
 macOS and Linux (X11 + Wayland). Windows code may stay behind `cfg(windows)`
 but is not built or maintained here.
 
@@ -46,7 +50,7 @@ to someone else's running app. Always kill what you launch.
   * `ui::spawn_backend` / `spawn_backend_async` — call any blocking/async
     backend function off the main thread and get the result back on it.
   * `ui::i18n::t("key.path")` / `t_with(key, &[("var", "x")])` — the React
-    i18next JSON (`src/i18n/locales/*/translation.json`), same keys. Use it for
+    i18next JSON (`src-gpui/locales/*/translation.json`), same keys as React. Use it for
     every user-visible string; do not hardcode English.
   * `ui::widgets` — `settings_group`, `setting_row` (React `SettingsGroup`,
     `SettingContainer`).
