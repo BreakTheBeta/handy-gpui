@@ -38,6 +38,8 @@ gpui = { package = "gpui-pre", version = "=0.3.15" }
 gpui-component = "0.12.0"
 gpui_platform = { package = "gpui-pre-platform", version = "=0.3.15", features = ["font-kit", "wayland", "x11"] }
 gpui-kit-assets = "0.12.0"
+# Layout direction (RTL) for the app language; already a gpui-component dep.
+gpui-base = "=0.12.0"
 
 # --- Replacements for Tauri plugins -----------------------------------------
 arboard = { version = "3.6.1", features = ["wayland-data-control"] } # clipboard-manager
@@ -101,6 +103,9 @@ objc2 = "0.6"
 objc2-foundation = "0.3"
 objc2-app-kit = "0.3"
 objc2-service-management = "0.3.2"
+# Microphone permission (AVCaptureDevice), replacing tauri-plugin-macos-permissions.
+objc2-av-foundation = { version = "0.3", default-features = false, features = ["std", "AVCaptureDevice", "AVMediaFormat", "block2"] }
+block2 = "0.6"
 # Menu-bar tray. Lives on the AppKit main thread that GPUI already runs.
 tray-icon = "0.21"
 
