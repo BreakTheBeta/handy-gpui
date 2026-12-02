@@ -92,7 +92,7 @@ impl Shell {
                             )
                             .children(self.pill),
                     )
-                    .child(div().flex_1().min_h_0().child(body))
+                    .child(div().flex_1().min_w_0().min_h_0().child(body))
                     .child(
                         div()
                             .h(px(76.))

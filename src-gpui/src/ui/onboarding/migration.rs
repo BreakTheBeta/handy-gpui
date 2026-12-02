@@ -524,6 +524,7 @@ impl Render for ModelMigration {
                                 div()
                                     .flex_1()
                                     .min_w_0()
+                                    .min_w_0()
                                     .child(
                                         div()
                                             .font_weight(gpui::FontWeight::SEMIBOLD)

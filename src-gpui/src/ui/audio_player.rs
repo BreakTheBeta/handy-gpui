@@ -240,6 +240,7 @@ impl Render for AudioPlayer {
         let track = div()
             .id(SharedString::from(format!("audio-track-{}", self.id)))
             .flex_1()
+            .min_w_0()
             .h(px(14.))
             .flex()
             .items_center()
@@ -317,6 +318,7 @@ impl Render for AudioPlayer {
             .child(
                 div()
                     .flex_1()
+                    .min_w_0()
                     .flex()
                     .items_center()
                     .gap_2()

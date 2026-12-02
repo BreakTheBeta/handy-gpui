@@ -389,7 +389,7 @@ impl Render for VolumeSlider {
                 .gap_2()
                 .w(px(220.))
                 .child(
-                    div().flex_1().child(
+                    div().flex_1().min_w_0().child(
                         Slider::new(&self.slider)
                             .disabled(self.disabled)
                             .accessibility_label(title),

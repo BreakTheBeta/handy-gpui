@@ -363,6 +363,7 @@ impl MainWindow {
             .child(
                 div()
                     .flex_1()
+                    .min_w_0()
                     .min_h_0()
                     .flex()
                     .when(rtl, |el| el.flex_row_reverse())
@@ -374,6 +375,7 @@ impl MainWindow {
                                 self.section.id()
                             )))
                             .flex_1()
+                            .min_w_0()
                             .h_full()
                             .overflow_y_scroll()
                             .child(

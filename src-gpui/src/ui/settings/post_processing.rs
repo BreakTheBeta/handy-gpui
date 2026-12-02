@@ -819,6 +819,7 @@ impl PostProcessingSettings {
                 .child(
                     div()
                         .flex_1()
+                        .min_w_0()
                         .child(Input::new(&self.model).disabled(model_updating)),
                 )
                 .child(picker)

@@ -548,6 +548,7 @@ impl OverlayView {
             div()
                 .flex()
                 .flex_1()
+                .min_w_0()
                 .flex_basis(px(0.0))
                 .min_w(px(22.0))
                 .items_center()

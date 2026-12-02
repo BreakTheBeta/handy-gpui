@@ -341,6 +341,7 @@ impl OnboardingFlow {
                     .mt(px(20.))
                     .w_full()
                     .flex_1()
+                    .min_w_0()
                     .min_h_0()
                     .flex()
                     .flex_col()
@@ -353,6 +354,7 @@ impl OnboardingFlow {
                         div()
                             .id("language-options")
                             .flex_1()
+                            .min_w_0()
                             .min_h_0()
                             .overflow_y_scroll()
                             .child(options),

@@ -106,6 +106,7 @@ pub fn render_permissions_screen(
             .child(
                 div()
                     .size(px(46.))
+                    .flex_none()
                     .flex()
                     .items_center()
                     .justify_center()
@@ -117,6 +118,7 @@ pub fn render_permissions_screen(
             .child(
                 div()
                     .flex_1()
+                    .min_w_0()
                     .child(div().font_weight(gpui::FontWeight::SEMIBOLD).child(title))
                     .child(
                         div()
@@ -130,7 +132,14 @@ pub fn render_permissions_screen(
                             .child(text),
                     ),
             )
-            .child(div().min_w(px(112.)).flex().justify_end().child(state))
+            .child(
+                div()
+                    .flex_none()
+                    .min_w(px(112.))
+                    .flex()
+                    .justify_end()
+                    .child(state),
+            )
             .into_any_element()
     };
 

@@ -62,6 +62,7 @@ pub fn setting_row(
                 .flex_col()
                 .gap_0p5()
                 .flex_1()
+                .min_w_0()
                 .child(
                     div()
                         .text_sm()
@@ -72,6 +73,6 @@ pub fn setting_row(
                     el.child(div().text_xs().text_color(theme.muted_foreground).child(d))
                 }),
         )
-        .child(control)
+        .child(div().flex_none().child(control))
         .into_any_element()
 }

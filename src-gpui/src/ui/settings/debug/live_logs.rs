@@ -270,6 +270,7 @@ impl Render for LiveLogViewer {
                     div()
                         .min_w_0()
                         .flex_1()
+                        .min_w_0()
                         .text_color(msg_color)
                         .child(line.message.clone()),
                 )

@@ -957,6 +957,7 @@ impl ModelsSettings {
                                 div()
                                     .flex_1()
                                     .min_w_0()
+                                    .min_w_0()
                                     .capture_key_down(cx.listener(Self::on_search_key))
                                     .child(Input::new(&self.search).appearance(false)),
                             ),
