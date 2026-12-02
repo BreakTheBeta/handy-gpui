@@ -11,14 +11,19 @@
 pub mod audio_player;
 pub mod controls;
 pub mod events;
+pub mod footer;
 pub mod i18n;
 pub mod main_window;
 pub mod models;
+pub mod notices;
 pub mod onboarding;
 pub mod overlay;
+pub mod permissions;
+pub mod secure_input;
 pub mod settings;
 pub mod state;
 pub mod theme;
+pub mod whats_new;
 pub mod widgets;
 
 use gpui::{App, AppContext as _};
@@ -54,6 +59,10 @@ pub fn run(app: AppHandle, on_ready: impl FnOnce(&mut App) + 'static) {
 
         // Keep running with no windows open: Handy lives in the tray.
         on_ready(cx);
+
+        // Onboarding / permissions / the app: decided once the backend is up,
+        // window or not (Handy may start hidden).
+        main_window::startup(cx);
     });
 
     let code = exit_app.exit_code();
