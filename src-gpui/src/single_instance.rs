@@ -19,7 +19,11 @@ fn socket_path() -> PathBuf {
     let base = std::env::var_os("XDG_RUNTIME_DIR")
         .map(PathBuf::from)
         .unwrap_or_else(std::env::temp_dir);
-    base.join(format!("{}.sock", crate::runtime::path::IDENTIFIER))
+    // HANDY_INSTANCE_ID lets several dev builds run side by side.
+    let suffix = std::env::var("HANDY_INSTANCE_ID")
+        .map(|id| format!("-{id}"))
+        .unwrap_or_default();
+    base.join(format!("{}{suffix}.sock", crate::runtime::path::IDENTIFIER))
 }
 
 pub fn acquire(_args: &CliArgs) -> Outcome {

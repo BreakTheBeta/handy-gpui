@@ -14,6 +14,12 @@ CMAKE_POLICY_VERSION_MINIMUM=3.5 cargo build && ./target/debug/handy
 CMAKE_POLICY_VERSION_MINIMUM=3.5 cargo test --lib
 ```
 
+Agents working in parallel worktrees share one target dir
+(`CARGO_TARGET_DIR=/Users/will/Projects/handy-gpui/src-gpui/target`), so
+copy the binary right after building before running it, and run with
+`HANDY_INSTANCE_ID=<your-name>` so single-instance doesn't forward your launch
+to someone else's running app. Always kill what you launch.
+
 `rust-toolchain.toml` pins Rust 1.100 (gpui-pre needs it). The default
 `runtime-shaders` feature avoids needing Xcode's Metal Toolchain.
 
