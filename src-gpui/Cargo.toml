@@ -101,12 +101,16 @@ objc2 = "0.6"
 objc2-foundation = "0.3"
 objc2-app-kit = "0.3"
 objc2-service-management = "0.3.2"
+# NSWindow behind the GPUI overlay window (ui/overlay/macos.rs).
+raw-window-handle = "0.6"
 # Menu-bar tray. Lives on the AppKit main thread that GPUI already runs.
 tray-icon = "0.21"
 
 [target.'cfg(target_os = "linux")'.dependencies]
 # StatusNotifierItem tray over D-Bus; needs no GTK main loop.
 ksni = { version = "0.3", features = ["blocking"] }
+# Per-monitor bounds and the cursor for placing the X11 overlay (ui/overlay/linux.rs).
+x11rb = { version = "0.13", features = ["randr"] }
 transcribe-cpp = { version = "0.5.0", default-features = false, features = ["dynamic-backends", "vulkan"] }
 
 [dev-dependencies]
